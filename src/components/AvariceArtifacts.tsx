@@ -7,10 +7,10 @@ export function AvariceArtifacts() {
     <div className="flex flex-col h-full bg-transparent">
       
       <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#c6b89e]/10 relative">
-        <div className="absolute right-0 bottom-0 w-16 h-[1px] bg-[#c6b89e] shadow-[0_0_10px_#c6b89e]" />
+        <div className="absolute right-0 bottom-0 w-16 h-[1px] bg-[#ff4a00] shadow-[0_0_10px_#ff4a00]" />
         <h2 className="font-serif text-[#c6b89e] text-[16px] tracking-[6px] uppercase flex items-center gap-3">
-           <Fingerprint className="w-4 h-4" />
-           <ScrambleText text="Vault Index" duration={600} />
+           <Fingerprint className="w-4 h-4 text-[#ff4a00]" />
+           <ScrambleText text='"VAULT INDEX"' duration={600} />
         </h2>
         <Database className="w-4 h-4 text-white/10 mix-blend-screen" />
       </div>

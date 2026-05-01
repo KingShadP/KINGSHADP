@@ -35,18 +35,18 @@ export function AudioPlayer() {
       <div className="relative z-10 flex-1 flex flex-col justify-between">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <div className="text-[9px] uppercase tracking-[4px] text-white/40 font-mono mb-2 flex items-center gap-2">
-              <span className={cn("w-1 h-1 bg-[#c6b89e] transition-all", isPlaying ? "opacity-100 shadow-[0_0_8px_#c6b89e]" : "opacity-30")} />
-              <ScrambleText text="Channel 01" />
+            <div className="text-[9px] uppercase tracking-[4px] text-[#ff4a00] font-mono mb-2 flex items-center gap-2">
+              <span className={cn("w-1 h-1 bg-[#ff4a00] transition-all", isPlaying ? "opacity-100 shadow-[0_0_8px_#ff4a00]" : "opacity-30")} />
+              <ScrambleText text='"CHANNEL 01"' />
             </div>
             <div className="text-[18px] font-serif tracking-widest text-[#c6b89e] drop-shadow-md">
               <ScrambleText text="CROWN ASCENSION" duration={800} triggerOnHover />
             </div>
           </div>
           <div className="flex flex-col items-end gap-1">
-             <div className="text-[8px] uppercase tracking-[3px] text-white/30 font-mono">CODEC</div>
-             <div className="flex gap-2 items-center border border-white/5 bg-white/5 px-2 py-1 backdrop-blur-sm">
-               <div className={cn("w-1 h-1 rounded-full transition-colors duration-1000", isPlaying ? "bg-[#c6b89e] animate-pulse" : "bg-white/20")} />
+             <div className="text-[8px] uppercase tracking-[3px] text-[#ff4a00]/70 font-mono">"CODEC"</div>
+             <div className="flex gap-2 items-center border border-[#ff4a00]/20 bg-[#ff4a00]/5 px-2 py-1 backdrop-blur-sm">
+               <div className={cn("w-1 h-1 rounded-full transition-colors duration-1000", isPlaying ? "bg-[#ff4a00] animate-pulse" : "bg-white/20")} />
                <div className="text-[9px] uppercase tracking-[2px] text-white/70 font-mono font-bold">.WAV</div>
              </div>
           </div>

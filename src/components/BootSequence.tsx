@@ -54,7 +54,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
       transition={{ duration: 1.2, ease: [0.19, 1, 0.22, 1] }}
     >
       {/* Hex Dump Background */}
-      <div className="absolute inset-0 p-4 opacity-[0.04] text-[8px] leading-tight font-mono whitespace-pre text-[#c6b89e] overflow-hidden pointer-events-none mix-blend-screen text-justify">
+      <div className="absolute inset-0 p-4 opacity-[0.04] text-[8px] leading-tight font-mono whitespace-pre text-[#ff4a00] overflow-hidden pointer-events-none mix-blend-screen text-justify">
          {hexDump.map((hex, i) => (
            <div key={i}>{hex}</div>
          ))}
@@ -62,8 +62,8 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
 
       <div className="absolute inset-0 flex items-center justify-center opacity-20 mix-blend-screen scale-150">
         <div className="w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] border border-[#c6b89e]/40 rounded-full animate-[spin_20s_linear_infinite]" />
-        <div className="absolute w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] border-[2px] border-dashed border-[#c6b89e]/60 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
-        <div className="absolute w-[40vw] h-[40vw] max-w-[400px] max-h-[400px] border-l-[4px] border-[#c6b89e] rounded-full animate-[spin_5s_linear_infinite]" />
+        <div className="absolute w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] border-[2px] border-dashed border-[#ff4a00]/60 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
+        <div className="absolute w-[40vw] h-[40vw] max-w-[400px] max-h-[400px] border-l-[4px] border-[#ff4a00] rounded-full animate-[spin_5s_linear_infinite] shadow-[0_0_20px_#ff4a00]" />
       </div>
       
       <div className="space-y-4 w-full max-w-4xl px-12 relative z-10 mix-blend-screen">

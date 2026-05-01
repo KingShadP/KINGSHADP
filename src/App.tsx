@@ -10,9 +10,11 @@ import { AmbientMatrix } from './components/AmbientMatrix';
 import { CyberHUD } from './components/CyberHUD';
 import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
+import { AcquisitionGrid } from './components/AcquisitionGrid';
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
+  const [activeView, setActiveView] = useState<'main' | 'assets'>('main');
 
   const mouseX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
   const mouseY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
@@ -57,24 +59,30 @@ export default function App() {
             }}
           />
 
-          {/* Base Cinematic Image - Grayscale */}
-          <motion.img 
+          {/* Base Cinematic Image - Grayscale -> Changed to Interstellar Video */}
+          <motion.video 
             initial={{ scale: 1.3, opacity: 0 }}
-            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.15 }}
+            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.25 }}
             transition={{ duration: 8, ease: "easeOut" }}
-            src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=2560" 
-            alt="Asset Void" 
-            className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-screen saturate-0 opacity-20"
+            src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" 
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-screen saturate-0"
           />
 
-          {/* Lens Reveal Image - High Contrast Gold */}
-          <motion.img
+          {/* Lens Reveal Image - High Contrast Gold -> Changed to Video Lens */}
+          <motion.video
             initial={{ scale: 1.3, opacity: 0 }}
-            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.4 }}
+            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.6 }}
             transition={{ duration: 8, ease: "easeOut" }}
             style={{ WebkitMaskImage: maskImage, maskImage }}
-            src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=2560"
-            alt="Asset Void Reveal"
+            src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
             className="absolute inset-0 w-full h-full object-cover mix-blend-plus-lighter sepia-[0.8] saturate-[3] hue-rotate-[-10deg] contrast-[1.5]"
           />
 
@@ -85,6 +93,23 @@ export default function App() {
              ))}
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-30 opacity-80" />
+        </div>
+
+        {/* Interstellar Structural HUD Elements */}
+        <div className="absolute left-0 top-0 bottom-0 w-8 border-r border-[#c6b89e]/10 flex flex-col items-center justify-between py-12 pointer-events-none z-40 hidden md:flex mix-blend-screen">
+          <div className="w-[1px] h-32 bg-gradient-to-b from-[#c6b89e]/80 to-transparent" />
+          <div className="rotate-[-90deg] font-mono text-[7px] tracking-[8px] text-[#c6b89e]/50 uppercase whitespace-nowrap">
+             Oribital alignment active
+          </div>
+          <div className="w-[1px] h-32 bg-gradient-to-t from-[#c6b89e]/80 to-transparent" />
+        </div>
+
+        <div className="absolute right-0 top-0 bottom-0 w-8 border-l border-[#c6b89e]/10 flex flex-col items-center justify-between py-12 pointer-events-none z-40 hidden md:flex mix-blend-screen">
+          <div className="w-1 h-1 bg-[#ff4a00] animate-pulse" />
+          <div className="rotate-90 font-mono text-[7px] tracking-[8px] text-[#ff4a00]/80 uppercase whitespace-nowrap">
+             "SYSTEMS_NOMINAL"
+          </div>
+          <div className="w-[1px] h-32 border-l border-dashed border-[#c6b89e]/40" />
         </div>
 
         <CyberHUD />
@@ -107,111 +132,139 @@ export default function App() {
           </div>
           
           <nav className="hidden md:flex gap-16 text-[9px] uppercase tracking-[6px] font-mono opacity-60 pointer-events-auto mt-2">
-            {['DOSSIER', 'ASSETS', 'VANGUARD'].map((item, index) => (
-              <a key={item} href="#" className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end">
+            {[
+              { id: 'DOSSIER', action: () => setActiveView('main') },
+              { id: 'ASSETS', action: () => setActiveView('assets') },
+              { id: 'VANGUARD', action: () => setActiveView('assets') }
+            ].map((item, index) => (
+              <button key={item.id} onClick={item.action} className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer">
                 <span className="text-[7px] opacity-30 absolute -top-4 -right-2">0{index + 1}</span>
-                <ScrambleText text={item} delay={2500} duration={1000} triggerOnHover />
+                <ScrambleText text={item.id} delay={2500} duration={1000} triggerOnHover />
                 <span className="absolute bottom-0 right-0 w-0 h-[1px] bg-[#c6b89e] transition-all duration-500 group-hover:w-full" />
-              </a>
+              </button>
             ))}
           </nav>
         </header>
 
         {/* Main Immersive Space */}
-        <main className="flex-1 relative z-10 w-full h-full flex flex-col justify-center px-12 md:px-24 pointer-events-none" style={{ perspective: "1500px" }}>
-          
-          <motion.div 
-            style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            className="flex flex-col xl:flex-row items-center justify-between w-full gap-20 pointer-events-auto max-w-[1800px] mt-24 mx-auto"
-          >
-            
-            {/* The primary focal point - ultra premium typography */}
-            <div className="flex-1 relative max-w-5xl" style={{ transform: "translateZ(60px)" }}>
-              <motion.div
-                initial={{ opacity: 0, x: -60 }}
-                animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? -60 : 0 }}
-                transition={{ duration: 1.5, delay: 0.5, ease: [0.19, 1, 0.22, 1] }}
+        <AnimatePresence mode="wait">
+          {activeView === 'main' ? (
+            <motion.main 
+              key="main"
+              initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
+              transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+              className="flex-1 relative z-10 w-full h-full flex flex-col justify-center px-12 md:px-24 pointer-events-none" style={{ perspective: "1500px" }}
+            >
+              
+              <motion.div 
+                style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+                className="flex flex-col xl:flex-row items-center justify-between w-full gap-20 pointer-events-auto max-w-[1800px] mt-24 mx-auto"
               >
-                <div className="inline-flex items-center gap-6 mb-12 overflow-hidden relative group cursor-pointer border border-[#c6b89e]/20 px-6 py-3 hover:border-[#c6b89e]/60 transition-colors bg-black/40 backdrop-blur-md">
-                   <div className="absolute inset-0 bg-[#c6b89e]/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-700" />
-                   <Fingerprint className="w-5 h-5 text-[#c6b89e] relative z-10" />
-                   <span className="text-[11px] font-mono uppercase tracking-[6px] text-[#c6b89e] relative z-10 pt-0.5 font-bold">
-                     <ScrambleText text="CRITICAL RECOMMENDATION" delay={2000} duration={1000} />
-                   </span>
-                </div>
                 
-                <h2 className="font-serif text-6xl md:text-8xl xl:text-[140px] font-normal leading-[0.85] tracking-tighter text-white mb-10 drop-shadow-2xl mix-blend-screen overflow-hidden flex flex-col group cursor-pointer" style={{ transform: "translateZ(40px)" }}>
-                  {isBooting ? '' : (
-                    <>
-                      <span className="block italic text-[#c6b89e] opacity-90"><ScrambleText text="The Obsidian" delay={2400} duration={2000} triggerOnHover /></span>
-                      <span className="block ml-0 md:ml-20"><KineticText text="Partition." delay={2.8} /></span>
-                    </>
-                  )}
-                </h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-[1.5fr_auto] gap-16 border-t border-[#c6b89e]/30 pt-12 mt-16 max-w-4xl relative" style={{ transform: "translateZ(20px)" }}>
-                  <div className="absolute top-0 left-0 w-24 h-[1px] bg-[#c6b89e] shadow-[0_0_15px_rgba(198,184,158,0.8)]" />
-                  
-                  <p className="text-[15px] md:text-[17px] text-white/50 font-light leading-[2] font-sans text-justify mix-blend-screen">
-                    <span className="text-[#c6b89e] text-xl font-serif italic mr-2 float-left leading-none tracking-tight">"A</span> 
-                    brutalist sanctuary carved from Aegean rock. Architecture stripped of pretense, designed solely for absolute sensory deprivation and psychological resonance. Algorithms confirm a 99.98% geometric match."
-                  </p>
-                  
-                  <div className="flex flex-col justify-start gap-5 shrink-0 min-w-[320px]">
-                    <MagneticButton strength={60} className="w-full">
-                      <div className="flex items-center justify-between gap-12 px-10 py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[10px] tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full">
-                        <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" delay={3000} duration={800} /></span>
-                        <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-4 transition-transform duration-500" />
+                {/* The primary focal point - ultra premium typography */}
+                <div className="flex-1 relative max-w-5xl" style={{ transform: "translateZ(60px)" }}>
+                  <motion.div
+                    initial={{ opacity: 0, x: -60 }}
+                    animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? -60 : 0 }}
+                    transition={{ duration: 1.5, delay: 0.5, ease: [0.19, 1, 0.22, 1] }}
+                  >
+                    <div className="inline-flex items-center gap-6 mb-12 overflow-hidden relative group cursor-pointer border border-[#c6b89e]/20 px-6 py-3 hover:border-[#c6b89e]/60 transition-colors bg-black/40 backdrop-blur-md">
+                       <div className="absolute inset-0 bg-[#c6b89e]/10 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-700" />
+                       <Fingerprint className="w-5 h-5 text-[#c6b89e] relative z-10" />
+                       <span className="text-[11px] font-mono uppercase tracking-[6px] text-[#c6b89e] relative z-10 pt-0.5 font-bold">
+                         <ScrambleText text="CRITICAL RECOMMENDATION" delay={2000} duration={1000} />
+                       </span>
+                    </div>
+                    
+                    <h2 className="font-serif text-6xl md:text-8xl xl:text-[140px] font-normal leading-[0.85] tracking-tighter text-white mb-10 drop-shadow-2xl mix-blend-screen overflow-hidden flex flex-col group cursor-pointer relative" style={{ transform: "translateZ(40px)" }}>
+                      
+                      {/* OFF-WHITE identity tag */}
+                      <motion.div 
+                         initial={{ opacity: 0, scale: 0.8 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         transition={{ delay: 3, type: 'spring' }}
+                         className="absolute top-[-10px] md:top-[-30px] right-[10%] md:right-[20%] rotate-[12deg] bg-[#ff4a00] text-black font-sans font-bold text-[10px] md:text-[14px] px-3 py-1 uppercase tracking-[4px] z-50 pointer-events-none shadow-[0_10px_20px_rgba(255,74,0,0.3)] mix-blend-normal"
+                      >
+                         "IDENTITY"
+                      </motion.div>
+
+                      {isBooting ? '' : (
+                        <>
+                          <span className="block italic text-[#c6b89e] opacity-90"><ScrambleText text="The Obsidian" delay={2400} duration={2000} triggerOnHover /></span>
+                          <span className="block ml-0 md:ml-20"><KineticText text="Partition." delay={2.8} /></span>
+                        </>
+                      )}
+                    </h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-[1.5fr_auto] gap-16 border-t border-[#c6b89e]/30 pt-12 mt-16 max-w-4xl relative" style={{ transform: "translateZ(20px)" }}>
+                      <div className="absolute top-0 left-0 w-24 h-[1px] bg-[#c6b89e] shadow-[0_0_15px_rgba(198,184,158,0.8)]" />
+                      
+                      <p className="text-[15px] md:text-[17px] text-white/50 font-light leading-[2] font-sans text-justify mix-blend-screen">
+                        <span className="text-[#c6b89e] text-xl font-serif italic mr-2 float-left leading-none tracking-tight">"A</span> 
+                        brutalist sanctuary carved from Aegean rock. Architecture stripped of pretense, designed solely for absolute sensory deprivation and psychological resonance. Algorithms confirm a 99.98% geometric match."
+                      </p>
+                      
+                      <div className="flex flex-col justify-start gap-5 shrink-0 min-w-[320px]">
+                        <MagneticButton strength={60} className="w-full">
+                          <button onClick={() => setActiveView('assets')} className="flex items-center justify-between gap-12 px-10 py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[10px] tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full cursor-pointer">
+                            <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" delay={3000} duration={800} /></span>
+                            <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-4 transition-transform duration-500" />
+                          </button>
+                        </MagneticButton>
+                        <button className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-colors self-end mt-4 hover:tracking-[8px] duration-500 origin-right cursor-pointer">
+                           [ REJECT PROPOSAL ]
+                        </button>
                       </div>
-                    </MagneticButton>
-                    <button className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-colors self-end mt-4 hover:tracking-[8px] duration-500 origin-right">
-                       [ REJECT PROPOSAL ]
-                    </button>
-                  </div>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Right Side HUD / Utilities */}
+                <div className="hidden xl:flex w-[480px] shrink-0 flex-col gap-10 relative z-50">
+                   {/* Minimalist Audio Interface Override */}
+                   <motion.div 
+                     initial={{ opacity: 0, x: 60 }}
+                     animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? 60 : 0 }}
+                     transition={{ duration: 1.5, delay: 1 }}
+                     className="h-[220px] bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 relative overflow-hidden shadow-2xl"
+                   >
+                     <AudioPlayer />
+                   </motion.div>
+
+                   {/* Environmental Telemetry */}
+                   <motion.div 
+                     initial={{ opacity: 0, x: 60 }}
+                     animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? 60 : 0 }}
+                     transition={{ duration: 1.5, delay: 1.2 }}
+                     className="grid grid-cols-2 gap-10"
+                   >
+                     <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
+                        <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
+                        <Thermometer className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
+                        <div className="text-5xl font-serif text-white mb-6 mt-4 relative z-10 drop-shadow-lg group-hover:text-[#c6b89e] transition-colors">82°</div>
+                        <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Sensory Payload</div>
+                        <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Aegean Sea, GR</div>
+                     </div>
+                     <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
+                        <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
+                        <Radio className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
+                        <div className="flex items-center gap-4 mb-6 mt-6 relative z-10">
+                           <span className="w-3 h-3 bg-[#c6b89e] animate-pulse shadow-[0_0_10px_#c6b89e]" />
+                           <div className="text-[11px] font-mono uppercase tracking-[6px] text-white drop-shadow-lg pt-0.5">LIVE</div>
+                        </div>
+                        <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Neural Filter</div>
+                        <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Acoustic Void</div>
+                     </div>
+                   </motion.div>
                 </div>
               </motion.div>
-            </div>
-
-            {/* Right Side HUD / Utilities */}
-            <div className="hidden xl:flex w-[480px] shrink-0 flex-col gap-10 relative z-50">
-               {/* Minimalist Audio Interface Override */}
-               <motion.div 
-                 initial={{ opacity: 0, x: 60 }}
-                 animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? 60 : 0 }}
-                 transition={{ duration: 1.5, delay: 1 }}
-                 className="h-[220px] bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 relative overflow-hidden shadow-2xl"
-               >
-                 <AudioPlayer />
-               </motion.div>
-
-               {/* Environmental Telemetry */}
-               <motion.div 
-                 initial={{ opacity: 0, x: 60 }}
-                 animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? 60 : 0 }}
-                 transition={{ duration: 1.5, delay: 1.2 }}
-                 className="grid grid-cols-2 gap-10"
-               >
-                 <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
-                    <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
-                    <Thermometer className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
-                    <div className="text-5xl font-serif text-white mb-6 mt-4 relative z-10 drop-shadow-lg group-hover:text-[#c6b89e] transition-colors">82°</div>
-                    <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Sensory Payload</div>
-                    <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Aegean Sea, GR</div>
-                 </div>
-                 <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
-                    <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
-                    <Radio className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
-                    <div className="flex items-center gap-4 mb-6 mt-6 relative z-10">
-                       <span className="w-3 h-3 bg-[#c6b89e] animate-pulse shadow-[0_0_10px_#c6b89e]" />
-                       <div className="text-[11px] font-mono uppercase tracking-[6px] text-white drop-shadow-lg pt-0.5">LIVE</div>
-                    </div>
-                    <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Neural Filter</div>
-                    <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Acoustic Void</div>
-                 </div>
-               </motion.div>
-            </div>
-          </motion.div>
-        </main>
+            </motion.main>
+          ) : (
+             <AcquisitionGrid key="assets" onClose={() => setActiveView('main')} />
+          )}
+        </AnimatePresence>
 
         <ShadowConcierge />
       </div>
