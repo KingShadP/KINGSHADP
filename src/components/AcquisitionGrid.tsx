@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ScrambleText } from './ScrambleText';
 import { Crosshair, Lock, ArrowUpRight, ShieldAlert, X } from 'lucide-react';
 import { KineticText } from './KineticText';
+import { GlitchText } from './GlitchText';
 
 const ASSETS = [
   {
@@ -111,11 +112,17 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
                     </div>
                   </div>
                   
-                  <div className="flex justify-between items-end opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-4 group-hover:translate-y-0">
+                  <div className="flex justify-between items-end opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-4 group-hover:translate-y-0 w-full">
                     <div className="font-mono text-[8px] tracking-[4px] text-white/50 bg-black/60 px-2 py-1 backdrop-blur-sm">
                       {asset.specs}
                     </div>
-                    <Lock className="w-4 h-4 text-[#c6b89e]" />
+                    {/* SVG Barcode representation */}
+                    <div className="flex items-end gap-[2px] h-6 mix-blend-screen opacity-50">
+                      {[1, 3, 2, 8, 4, 1, 5, 2, 7, 3, 1, 4].map((v, idx) => (
+                        <div key={idx} className="w-[2px] bg-[#c6b89e]" style={{ height: `${v * 10}%` }} />
+                      ))}
+                    </div>
+                    <Lock className="w-4 h-4 text-[#ff4a00] ml-4" />
                   </div>
                 </div>
 
@@ -223,7 +230,7 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
                     transition={{ delay: 0.4, duration: 1 }}
                     className="text-4xl md:text-6xl font-serif uppercase tracking-tighter text-white mb-2 leading-none"
                   >
-                    {selectedAsset.name}
+                    <GlitchText text={selectedAsset.name} />
                   </motion.h2>
                   <motion.div 
                     initial={{ opacity: 0 }}

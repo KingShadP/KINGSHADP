@@ -11,6 +11,7 @@ import { CyberHUD } from './components/CyberHUD';
 import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
 import { AcquisitionGrid } from './components/AcquisitionGrid';
+import { GlitchText } from './components/GlitchText';
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
@@ -58,6 +59,9 @@ export default function App() {
               backgroundImage: 'radial-gradient(ellipse at 50% 50%, rgba(198,184,158,0.1) 0%, transparent 60%)',
             }}
           />
+
+          {/* Film Grain Noise Overlay */}
+          <div className="absolute inset-0 z-50 pointer-events-none opacity-[0.03] mix-blend-screen" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}></div>
 
           {/* Base Cinematic Image - Grayscale -> Changed to Interstellar Video */}
           <motion.video 
@@ -187,7 +191,7 @@ export default function App() {
                          transition={{ delay: 3, type: 'spring' }}
                          className="absolute top-[-10px] md:top-[-30px] right-[10%] md:right-[20%] rotate-[12deg] bg-[#ff4a00] text-black font-sans font-bold text-[10px] md:text-[14px] px-3 py-1 uppercase tracking-[4px] z-50 pointer-events-none shadow-[0_10px_20px_rgba(255,74,0,0.3)] mix-blend-normal"
                       >
-                         "IDENTITY"
+                         <GlitchText text='"IDENTITY"' />
                       </motion.div>
 
                       {isBooting ? '' : (

@@ -59,7 +59,7 @@ export function CustomCursor() {
     <div className="pointer-events-none z-[9999999]">
       {/* Inner Core */}
       <motion.div
-        className="fixed top-0 left-0 w-[3px] h-[3px] bg-[#c6b89e] rounded-full pointer-events-none mix-blend-screen shadow-[0_0_15px_#c6b89e]"
+        className="fixed top-0 left-0 w-[4px] h-[4px] bg-[#ff4a00] rounded-sm pointer-events-none mix-blend-screen shadow-[0_0_15px_#ff4a00]"
         style={{ x: springX, y: springY, translateX: '-50%', translateY: '-50%' }}
         animate={{
           scale: isClicking ? 0 : isHovering ? 0 : 1,
@@ -70,7 +70,7 @@ export function CustomCursor() {
       <motion.div
         className={cn(
           "fixed top-0 left-0 pointer-events-none mix-blend-difference rounded-full flex items-center justify-center border transition-all duration-300 z-[9999]",
-          isHovering ? "border-white/40 bg-white/5 backdrop-invert backdrop-hue-rotate-180 shadow-[0_0_40px_rgba(255,255,255,0.2)]" : "border-[#c6b89e]/20 bg-transparent"
+          isHovering ? "border-[#ff4a00]/60 bg-[#ff4a00]/10 backdrop-invert backdrop-hue-rotate-180 shadow-[0_0_40px_rgba(255,74,0,0.3)] ring-1 ring-white/10" : "border-[#c6b89e]/30 bg-transparent ring-1 ring-white/5"
         )}
         style={{ 
           x: outerSpringX, 
@@ -84,28 +84,34 @@ export function CustomCursor() {
         }}
         transition={{ type: "spring", stiffness: 150, damping: 20, mass: 0.5 }}
       >
-         <div className="w-[1px] h-[6px] bg-[#c6b89e]/80 absolute top-[-3px]" />
-         <div className="w-[1px] h-[6px] bg-[#c6b89e]/80 absolute bottom-[-3px]" />
-         <div className="w-[6px] h-[1px] bg-[#c6b89e]/80 absolute left-[-3px]" />
-         <div className="w-[6px] h-[1px] bg-[#c6b89e]/80 absolute right-[-3px]" />
+         <div className={cn("w-[2px] h-[6px] absolute top-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
+         <div className={cn("w-[2px] h-[6px] absolute bottom-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
+         <div className={cn("w-[6px] h-[2px] absolute left-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
+         <div className={cn("w-[6px] h-[2px] absolute right-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
          
+         {/* Minimalist target rings */}
+         <div className="absolute inset-0 border border-white/5 rounded-full scale-110" />
+         <div className="absolute inset-0 border border-white/5 rounded-full scale-[1.2]" />
+
          {isHovering && (
            <motion.div 
-             className="absolute inset-[10%] rounded-full border border-dashed border-white/40"
+             className="absolute inset-[10%] rounded-full border-[2px] border-dashed border-[#ff4a00]/60"
              animate={{ rotate: 360 }}
-             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+             transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
            />
          )}
       </motion.div>
 
       {/* Coordinate Data */}
       <motion.div
-        className="fixed top-4 left-4 text-[#c6b89e]/50 font-mono text-[8px] uppercase tracking-[2px] pointer-events-none"
+        className="fixed top-6 left-6 text-[#ff4a00]/80 font-mono text-[9px] uppercase tracking-[3px] pointer-events-none drop-shadow-md"
         style={{ x: outerSpringX, y: outerSpringY }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: isHovering ? 0 : 1 }}
       >
-        <div className="flex items-center gap-1">
-          <span className="w-1 h-1 bg-[#c6b89e] opacity-50" />
-          {mousePosition.x} x {mousePosition.y}
+        <div className="flex items-center gap-2">
+          <span className="w-1 h-1 bg-[#ff4a00] animate-pulse rounded-full shadow-[0_0_8px_#ff4a00]" />
+          [{mousePosition.x} x {mousePosition.y}]
         </div>
       </motion.div>
     </div>
