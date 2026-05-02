@@ -142,7 +142,12 @@ export default function App() {
               { id: 'ASSETS', action: () => setActiveView('assets') },
               { id: 'THEME EXPORT', action: () => setActiveView('shopify') }
             ].map((item, index) => (
-              <button key={item.id} onClick={item.action} className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer">
+              <button 
+                key={item.id} 
+                onClick={item.action} 
+                aria-label={`Navigate to ${item.id}`}
+                className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
+              >
                 <span className="text-[7px] opacity-30 absolute -top-4 -right-2">0{index + 1}</span>
                 <ScrambleText text={item.id} delay={2500} duration={1000} triggerOnHover />
                 <span className="absolute bottom-0 right-0 w-0 h-[1px] bg-[#c6b89e] transition-all duration-500 group-hover:w-full" />
@@ -213,12 +218,19 @@ export default function App() {
                       
                       <div className="flex flex-col justify-start gap-5 shrink-0 min-w-[320px]">
                         <MagneticButton strength={60} className="w-full">
-                          <button onClick={() => setActiveView('assets')} className="flex items-center justify-between gap-12 px-10 py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[10px] tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full cursor-pointer">
+                          <button 
+                            onClick={() => setActiveView('assets')} 
+                            aria-label="Initiate Deploy"
+                            className="flex items-center justify-between gap-12 px-10 py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[10px] tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
+                          >
                             <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" delay={3000} duration={800} /></span>
                             <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-4 transition-transform duration-500" />
                           </button>
                         </MagneticButton>
-                        <button className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-colors self-end mt-4 hover:tracking-[8px] duration-500 origin-right cursor-pointer">
+                        <button 
+                          aria-label="Reject proposal"
+                          className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-colors self-end mt-4 hover:tracking-[8px] duration-500 origin-right cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
+                        >
                            [ REJECT PROPOSAL ]
                         </button>
                       </div>

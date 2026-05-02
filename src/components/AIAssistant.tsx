@@ -96,7 +96,8 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
          {onClose && (
             <button 
               onClick={onClose}
-              className="p-2 hover:text-[#c6b89e] transition-colors text-white/30 cursor-pointer hover:bg-[#c6b89e]/10 border border-transparent hover:border-[#c6b89e]/30"
+              aria-label="Close AI Assistant"
+              className="p-2 hover:text-[#c6b89e] transition-colors text-white/30 cursor-pointer hover:bg-[#c6b89e]/10 border border-transparent hover:border-[#c6b89e]/30 focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black rounded-sm"
             >
               <Minimize2 className="w-4 h-4" />
             </button>
@@ -194,14 +195,16 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="State your directive..."
-              className="w-full bg-transparent border-none pl-10 pr-4 py-4 text-[14px] text-white focus:outline-none placeholder:text-white/20 font-sans font-light disabled:opacity-50"
+              aria-label="Ask the AI Assistant"
+              className="w-full bg-transparent border-none pl-10 pr-4 py-4 text-[14px] text-white focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black placeholder:text-white/20 font-sans font-light disabled:opacity-50"
               disabled={isLoading}
             />
           </div>
           <button 
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="w-14 h-14 shrink-0 flex items-center justify-center bg-transparent border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-[#c6b89e]/60 disabled:hover:shadow-none disabled:cursor-not-allowed cursor-pointer"
+            aria-label="Send message"
+            className="w-14 h-14 shrink-0 flex items-center justify-center bg-transparent border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-[#c6b89e]/60 disabled:hover:shadow-none disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
           >
             <Send className="w-5 h-5 -ml-1 mt-0.5" />
           </button>

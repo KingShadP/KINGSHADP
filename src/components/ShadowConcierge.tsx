@@ -91,7 +91,8 @@ export function ShadowConcierge() {
                      </div>
                      <button 
                        onClick={() => setActiveView('chat')}
-                       className="w-full bg-transparent border border-[#c6b89e] text-[#c6b89e] py-5 text-[11px] uppercase tracking-[6px] font-mono hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 relative overflow-hidden group/btn font-bold cursor-pointer"
+                       aria-label="Access concierge chatbot"
+                       className="w-full bg-transparent border border-[#c6b89e] text-[#c6b89e] py-5 text-[11px] uppercase tracking-[6px] font-mono hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 relative overflow-hidden group/btn font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
                      >
                        <div className="relative z-10 flex items-center justify-center gap-3">
                           <Check className="w-3 h-3 group-hover/btn:scale-125 transition-transform" />
@@ -108,7 +109,9 @@ export function ShadowConcierge() {
         <MagneticButton strength={40}>
           <button 
             onClick={() => setIsOpen(!isOpen)}
-            className="bg-black/80 backdrop-blur-3xl border border-[#c6b89e]/30 hover:border-[#c6b89e] text-white px-6 py-5 flex items-center gap-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(198,184,158,0.2)] group cursor-pointer"
+            aria-label={isOpen ? "Close Concierge Menu" : "Open Concierge Menu"}
+            aria-expanded={isOpen}
+            className="bg-black/80 backdrop-blur-3xl border border-[#c6b89e]/30 hover:border-[#c6b89e] text-white px-6 py-5 flex items-center gap-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(198,184,158,0.2)] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
           >
             <div className="relative">
               <Network className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:text-[#c6b89e] transition-colors relative z-10" />

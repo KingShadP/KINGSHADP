@@ -65,7 +65,11 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
           
           <div>
             <div className="flex items-center gap-6 mb-8">
-              <button onClick={onClose} className="px-4 py-2 border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] transition-all duration-300 font-mono text-[10px] tracking-[4px] uppercase cursor-pointer">
+              <button 
+                onClick={onClose} 
+                aria-label="Return and close grid"
+                className="px-4 py-2 border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] transition-all duration-300 font-mono text-[10px] tracking-[4px] uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-1 focus:ring-offset-black"
+               >
                 &lt; Return
               </button>
               <div className="inline-flex items-center gap-4 border border-[#c6b89e] px-4 py-1 opacity-80">
@@ -183,7 +187,8 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
 
               <button 
                 onClick={() => setSelectedAsset(null)} 
-                className="absolute top-6 right-6 z-50 py-3 px-5 bg-black/30 backdrop-blur-md border border-[#c6b89e]/20 text-[#c6b89e] hover:bg-[#c6b89e] hover:text-black transition-all duration-500 cursor-pointer flex items-center gap-4 font-mono text-[10px] tracking-[4px] uppercase group"
+                aria-label="Close asset details"
+                className="absolute top-6 right-6 z-50 py-3 px-5 bg-black/30 backdrop-blur-md border border-[#c6b89e]/20 text-[#c6b89e] hover:bg-[#c6b89e] hover:text-black transition-all duration-500 cursor-pointer flex items-center gap-4 font-mono text-[10px] tracking-[4px] uppercase group focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
               >
                 <span className="opacity-0 group-hover:opacity-100 transition-all -translate-x-4 group-hover:translate-x-0 duration-500">Close View</span>
                 <X className="w-4 h-4" />
@@ -298,7 +303,8 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
                         alert('CONFIDENTIAL INQUIRY INITIATED. STANDBY FOR AGENT HANDOFF.');
                         setSelectedAsset(null);
                     }}
-                    className="w-full md:w-auto px-10 py-5 bg-[#ff4a00] text-black font-sans font-bold text-[12px] tracking-[4px] uppercase hover:bg-white hover:shadow-[0_0_30px_rgba(255,74,0,0.6)] transition-all duration-500 cursor-pointer text-center group"
+                    aria-label="Initiate inquiry for this asset"
+                    className="w-full md:w-auto px-10 py-5 bg-[#ff4a00] text-black font-sans font-bold text-[12px] tracking-[4px] uppercase hover:bg-white hover:shadow-[0_0_30px_rgba(255,74,0,0.6)] transition-all duration-500 cursor-pointer text-center group focus:outline-none focus:ring-2 focus:ring-[#ff4a00] focus:ring-offset-2 focus:ring-offset-black"
                   >
                     <span className="relative z-10">Initiate Inquiry</span>
                   </button>

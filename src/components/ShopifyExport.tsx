@@ -161,20 +161,129 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3 {
 .glitch-hover:hover {
   animation: textGlitch 0.2s linear infinite both;
   color: var(--color-accent-tactical);
+}
+
+/* --------------------------------------------------------
+   PRODUCT CARDS | THE SANCTUM
+   -------------------------------------------------------- */
+.card-wrapper {
+  background: var(--color-background);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(198, 184, 158, 0.1);
+  transition: all 0.5s ease;
+}
+
+.card-wrapper:hover {
+  border-color: rgba(198, 184, 158, 0.4);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.card__inner {
+  position: relative;
+  overflow: hidden;
+  background: #050505;
+}
+
+.card__media img {
+  filter: grayscale(100%) contrast(1.1);
+  transition: filter 1s ease, transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-wrapper:hover .card__media img {
+  filter: grayscale(0%);
+  transform: scale(1.05);
+}
+
+.card__content {
+  padding: 1.5rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+}
+
+.card-information__text {
+  font-family: var(--font-mono-family, monospace);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold, #c6b89e);
+  margin-bottom: 0.5rem;
+}
+
+.price {
+  font-family: var(--font-mono-family, monospace);
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+/* Tactical Crosshairs on Cards */
+.card-wrapper::before,
+.card-wrapper::after,
+.card__inner::before,
+.card__inner::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1px solid transparent;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.card-wrapper::before { top: 10px; left: 10px; border-top-color: var(--color-accent-gold); border-left-color: var(--color-accent-gold); }
+.card-wrapper::after { top: 10px; right: 10px; border-top-color: var(--color-accent-gold); border-right-color: var(--color-accent-gold); }
+.card__inner::before { bottom: 10px; left: 10px; border-bottom-color: var(--color-accent-gold); border-left-color: var(--color-accent-gold); }
+.card__inner::after { bottom: 10px; right: 10px; border-bottom-color: var(--color-accent-gold); border-right-color: var(--color-accent-gold); }
+
+.card-wrapper:hover::before,
+.card-wrapper:hover::after,
+.card-wrapper:hover .card__inner::before,
+.card-wrapper:hover .card__inner::after {
+  opacity: 1;
+}
+
+/* Data Overlay on Hover */
+.tactical-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 5;
+  border-top: 1px solid rgba(198, 184, 158, 0.2);
+}
+
+.card-wrapper:hover .tactical-overlay {
+  transform: translateY(0);
+}
+
+.tactical-data-line {
+  font-family: var(--font-mono-family, monospace);
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.5);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+
+.tactical-data-line span:last-child {
+  color: var(--color-accent-tactical);
+}
 }`;
 
-const shopifySchemaJSON = `[
-  {
-    "name": "theme_info",
-    "theme_name": "The Sanctum Tactical",
-    "theme_author": "KingShadP",
-    "theme_version": "1.0.0",
-    "theme_documentation_url": "https://help.shopify.com",
-    "theme_support_url": "https://support.shopify.com"
-  },
-  {
-    "name": "Colors",
+const shopifySchemaJSON = `  {
+    "name": "The Sanctum Customization",
     "settings": [
+      {
+        "type": "header",
+        "content": "Tactical Colors"
+      },
       {
         "type": "color",
         "id": "color_background",
@@ -198,12 +307,11 @@ const shopifySchemaJSON = `[
         "id": "color_accent_tactical",
         "label": "Accent Tactical",
         "default": "#ff4a00"
-      }
-    ]
-  },
-  {
-    "name": "Typography",
-    "settings": [
+      },
+      {
+        "type": "header",
+        "content": "Tactical Typography"
+      },
       {
         "type": "font_picker",
         "id": "font_heading",
@@ -217,8 +325,7 @@ const shopifySchemaJSON = `[
         "default": "inter_n3"
       }
     ]
-  }
-]`;
+  }`;
 
 const shopifyDataJSON = `{
   "current": {
@@ -594,6 +701,254 @@ const shopifyLandingLiquid = `{% layout none %}
 </html>
 `;
 
+const shopifyAmbientJS = `<!-- THE SANCTUM | AMBIENT MATRIX BACKGROUND -->
+<!-- Add before closing </body> in theme.liquid -->
+<canvas id="sanctum-ambient-canvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:0.6;mix-blend-mode:screen;"></canvas>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('sanctum-ambient-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  window.addEventListener('resize', resize);
+  resize();
+
+  const particles = [];
+  const particleCount = 100;
+  
+  const tacticalColors = ['rgba(198, 184, 158, 0.4)', 'rgba(255, 74, 0, 0.3)', 'rgba(50, 50, 50, 0.5)'];
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 1.5 + 0.5,
+      color: tacticalColors[Math.floor(Math.random() * tacticalColors.length)],
+      speedX: (Math.random() - 0.5) * 0.5,
+      speedY: (Math.random() - 0.5) * 0.5
+    });
+  }
+
+  const loop = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.speedX;
+      p.y += p.speedY;
+
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 100) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = \`rgba(198, 184, 158, \${0.1 - dist/1000})\`;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+});
+</script>`;
+
+const shopifyMagneticJS = `<!-- THE SANCTUM | MAGNETIC BUTTONS -->
+<!-- Add to theme.liquid before closing </body> -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(pointer: coarse)').matches) return;
+  
+  const magneticEls = document.querySelectorAll('.magnetic, .btn, .button, a');
+
+  magneticEls.forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      
+      el.style.transform = \`translate(\${x * 0.2}px, \${y * 0.2}px)\`;
+      el.style.transition = 'transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    });
+
+    el.addEventListener('mouseleave', () => {
+      el.style.transform = 'translate(0px, 0px)';
+      el.style.transition = 'transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    });
+  });
+});
+</script>`;
+
+const shopifyBootSequenceLiquid = `<!-- THE SANCTUM | BOOT SEQUENCE -->
+<!-- Place inside <body> right at the top in theme.liquid -->
+<div id="sanctum-boot-sequence" style="position:fixed;inset:0;background:#020202;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff4a00;font-family:monospace;overflow:hidden;transition:opacity 0.8s ease-out;">
+  <div style="text-align:left;max-width:600px;width:90%;font-size:12px;line-height:1.5;opacity:0.8;word-wrap:break-word;">
+    <div id="boot-log"></div>
+    <div id="boot-cursor" style="display:inline-block;width:8px;height:14px;background:#ff4a00;animation:blink 1s infinite;vertical-align:middle;margin-top:-2px;"></div>
+  </div>
+</div>
+<style>
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const bootLines = [
+    "INITIALIZING SANCTUM PROTOCOL v1.0.0...",
+    "ESTABLISHING SECURE CONNECTION...",
+    "VERIFYING TACTICAL IDENTITY...",
+    "LOADING ACQUISITION GRID...",
+    "INJECTING THEME ASSETS [SUCCESS]",
+    "ACCESS GRANTED."
+  ];
+  
+  const bootLog = document.getElementById('boot-log');
+  const bootScreen = document.getElementById('sanctum-boot-sequence');
+  let currentLine = 0;
+  
+  if(sessionStorage.getItem('sanctumBooted')) {
+    bootScreen.style.display = 'none';
+    return;
+  }
+  
+  const typeLine = () => {
+    if (currentLine >= bootLines.length) {
+      setTimeout(() => {
+        bootScreen.style.opacity = '0';
+        setTimeout(() => bootScreen.style.display = 'none', 800);
+        sessionStorage.setItem('sanctumBooted', 'true');
+      }, 500);
+      return;
+    }
+    
+    const div = document.createElement('div');
+    div.innerText = bootLines[currentLine];
+    bootLog.appendChild(div);
+    currentLine++;
+    
+    setTimeout(typeLine, Math.random() * 200 + 100);
+  };
+  
+  setTimeout(typeLine, 300);
+});
+</script>`;
+
+const shopifyAcquisitionGridLiquid = `{% schema %}
+{
+  "name": "Acquisition Grid",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Tactic Collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Acquisition Grid"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="sanctum-acquisition-grid">
+  {% for product in collections[section.settings.collection].products limit: 8 %}
+    <a href="{{ product.url }}" class="sanctum-card group">
+      <div class="card-inner">
+        <div class="card-image-wrap">
+          <img src="{{ product.featured_image | img_url: '800x' }}" alt="{{ product.title }}" class="card-img" />
+        </div>
+        <div class="card-data">
+          <h3 class="product-title scramble-text" data-scramble-hover="true">{{ product.title }}</h3>
+          <p class="product-price">{{ product.price | money }}</p>
+        </div>
+        <div class="crosshair-corners">
+          <span class="crosshair tl"></span><span class="crosshair tr"></span>
+          <span class="crosshair bl"></span><span class="crosshair br"></span>
+        </div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+<style>
+.sanctum-acquisition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border-thin);
+  border: var(--border-thin);
+  margin: 2rem auto;
+  max-width: 1400px;
+}
+.sanctum-card {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.card-inner {
+  padding: 2rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.card-image-wrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  margin-bottom: 2rem;
+  background: #050505;
+}
+.card-img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(100%); transition: transform 1s ease, filter 1s ease;
+}
+.sanctum-card:hover .card-img {
+  filter: grayscale(0%); transform: scale(1.05);
+}
+.product-title {
+  font-family: var(--font-mono-family, monospace);
+  font-size: 0.8rem; letter-spacing: 0.2rem;
+  text-transform: uppercase; margin: 0 0 0.5rem 0;
+  color: var(--color-accent-gold, #c6b89e);
+}
+.product-price {
+  font-family: var(--font-mono-family, monospace);
+  font-size: 1rem; color: #fff; margin: 0;
+}
+.crosshair-corners span {
+  position: absolute; width: 10px; height: 10px;
+  border: 1px solid transparent; opacity: 0; transition: all 0.3s;
+}
+.sanctum-card:hover .crosshair-corners span { opacity: 1; }
+.tl { top: 10px; left: 10px; border-top-color: var(--color-accent-tactical); border-left-color: var(--color-accent-tactical); }
+.tr { top: 10px; right: 10px; border-top-color: var(--color-accent-tactical); border-right-color: var(--color-accent-tactical); }
+.bl { bottom: 10px; left: 10px; border-bottom-color: var(--color-accent-tactical); border-left-color: var(--color-accent-tactical); }
+.br { bottom: 10px; right: 10px; border-bottom-color: var(--color-accent-tactical); border-right-color: var(--color-accent-tactical); }
+</style>
+`;
+
 const shopifyInstructions = `INTEGRATION PROTOCOL [SHOPIFY]
 
 WARNING: ALWAYS DUPLICATE YOUR THEME BEFORE OVERRIDING CORE FILES.
@@ -603,25 +958,33 @@ WARNING: ALWAYS DUPLICATE YOUR THEME BEFORE OVERRIDING CORE FILES.
 - Locate: Assets > base.css (or theme.css)
 - Action: Paste the base.css payload at the very bottom of the file.
 
-[2] SETTINGS_SCHEMA (Advanced)
+[2] SETTINGS_SCHEMA (Simple Placement)
 - Locate: Config > settings_schema.json
-- CRITICAL WARNING: DO NOT replace the whole file with this code! If you delete everything, you will lose all of Shopify's default settings (cart, header, footer options, etc).
-- Action: The file is a massive JSON array: [ ... ]. You need to carefully copy the individual objects { ... } from the payload we provided, and paste them *inside* your existing array, taking care to use commas correctly. Alternatively, if you already have a "Colors" or "Typography" section, replace just those objects.
+- Action: Scroll to the VERY TOP of the file. You will see an opening bracket \`[\`.
+- Paste our Schema payload right after that first \`[\` bracket.
+- IMPORTANT: Make sure to add a comma \`,\` immediately after the closing brace \`}\` of our payload, before the next section begins.
 
-[3] SETTINGS_DATA (Advanced)
+[3] SETTINGS_DATA (Simple Placement)
 - Locate: Config > settings_data.json
-- CRITICAL WARNING: DO NOT replace the whole file!
-- Action: Find the "current": { ... } object inside. Inside that, update your existing color and font keys with the exact hex codes and font references provided in the payload.
+- Action: Find the "current" object and replace the color and font values with the ones provided. DO NOT delete the whole file.
 
-[4] INTERACTIVE SCRIPTS (CURSOR & SCRAMBLE)
+[4] INTERACTIVE SCRIPTS (CURSOR, SCRAMBLE, AMBIENT, MAGNETIC)
 - Locate: Layout > theme.liquid
-- Action: Scroll to the absolute bottom. Paste both JS payloads immediately before the closing </body> tag.
+- Action: Scroll to the absolute bottom. Paste all 4 JS payloads immediately before the closing </body> tag.
 
-[5] FULL LANDING PAGE
+[5] BOOT SEQUENCE (PRELOADER)
+- Locate: Layout > theme.liquid
+- Action: Find the opening <body> tag. Paste the Boot Sequence Liquid immediately after it.
+
+[6] ACQUISITION GRID SECTION
+- Navigate: Sections > Add a new section > select 'Liquid'
+- Name it: "acquisition-grid"
+- Action: Paste the entire Acquisition Grid payload. Go to your Theme Editor and add "Acquisition Grid" to any page!
+
+[7] FULL LANDING PAGE
 - Navigate: Templates > Add a new template > select 'page' > select 'Liquid'
 - Name it 'the-sanctum' (creates page.the-sanctum.liquid).
-- Action: YES, delete EVERY line of the default code generated by Shopify. The file should be completely empty. THEN, paste the entire "Landing Page (Liquid)" payload provided below into it.
-- Final step: Go to Pages > Create Page > Assign the 'the-sanctum' theme template to your new page. Make sure this page is set as your homepage in navigation if intended.`;
+- Action: YES, delete EVERY line of the default code generated by Shopify. The file should be completely empty. THEN, paste the entire "Landing Page (Liquid)" payload.`;
 
 export function ShopifyExport({ onClose }: { onClose: () => void }) {
   const [copiedCSS, setCopiedCSS] = useState(false);
@@ -629,10 +992,14 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
   const [copiedData, setCopiedData] = useState(false);
   const [copiedCursor, setCopiedCursor] = useState(false);
   const [copiedScramble, setCopiedScramble] = useState(false);
+  const [copiedAmbient, setCopiedAmbient] = useState(false);
+  const [copiedMagnetic, setCopiedMagnetic] = useState(false);
+  const [copiedBootSequence, setCopiedBootSequence] = useState(false);
+  const [copiedAcquisitionGrid, setCopiedAcquisitionGrid] = useState(false);
   const [copiedLanding, setCopiedLanding] = useState(false);
   const [copiedInstructions, setCopiedInstructions] = useState(false);
 
-  const copyToClipboard = (text: string, type: 'css' | 'schema' | 'data' | 'cursor' | 'scramble' | 'landing' | 'instructions') => {
+  const copyToClipboard = (text: string, type: 'css' | 'schema' | 'data' | 'cursor' | 'scramble' | 'ambient' | 'magnetic' | 'boot sequence' | 'acquisition grid' | 'landing' | 'instructions') => {
     navigator.clipboard.writeText(text);
     if (type === 'css') {
       setCopiedCSS(true);
@@ -649,6 +1016,18 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
     } else if (type === 'scramble') {
       setCopiedScramble(true);
       setTimeout(() => setCopiedScramble(false), 2000);
+    } else if (type === 'ambient') {
+      setCopiedAmbient(true);
+      setTimeout(() => setCopiedAmbient(false), 2000);
+    } else if (type === 'magnetic') {
+      setCopiedMagnetic(true);
+      setTimeout(() => setCopiedMagnetic(false), 2000);
+    } else if (type === 'boot sequence') {
+      setCopiedBootSequence(true);
+      setTimeout(() => setCopiedBootSequence(false), 2000);
+    } else if (type === 'acquisition grid') {
+      setCopiedAcquisitionGrid(true);
+      setTimeout(() => setCopiedAcquisitionGrid(false), 2000);
     } else if (type === 'landing') {
       setCopiedLanding(true);
       setTimeout(() => setCopiedLanding(false), 2000);
@@ -801,6 +1180,82 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
               <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                 <pre className="font-mono text-[11px] text-[#ff4a00]/80 leading-relaxed">
                   <code>{shopifyScrambleJS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Ambient Matrix Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#c6b89e] uppercase">Ambient Canvas JS</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyAmbientJS, 'ambient')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#c6b89e]/50 hover:text-black hover:bg-[#c6b89e] border border-transparent hover:border-[#c6b89e] hover:shadow-[0_0_15px_rgba(198,184,158,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedAmbient ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedAmbient ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#c6b89e]/80 leading-relaxed">
+                  <code>{shopifyAmbientJS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Magnetic Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-white/80 uppercase">Magnetic Buttons JS</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyMagneticJS, 'magnetic')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-white/50 hover:text-black hover:bg-white border border-transparent hover:border-white hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedMagnetic ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedMagnetic ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-white/60 leading-relaxed">
+                  <code>{shopifyMagneticJS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Boot Sequence Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#ff4a00] uppercase">Boot Sequence (Liquid)</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyBootSequenceLiquid, 'boot sequence')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#ff4a00]/50 hover:text-black hover:bg-[#ff4a00] border border-transparent hover:border-[#ff4a00] hover:shadow-[0_0_15px_rgba(255,74,0,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedBootSequence ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedBootSequence ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#ff4a00]/80 leading-relaxed">
+                  <code>{shopifyBootSequenceLiquid}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Acquisition Grid Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#c6b89e] uppercase">Acquisition Grid (Liquid)</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyAcquisitionGridLiquid, 'acquisition grid')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#c6b89e]/50 hover:text-black hover:bg-[#c6b89e] border border-transparent hover:border-[#c6b89e] hover:shadow-[0_0_15px_rgba(198,184,158,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedAcquisitionGrid ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedAcquisitionGrid ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#c6b89e]/80 leading-relaxed">
+                  <code>{shopifyAcquisitionGridLiquid}</code>
                 </pre>
               </div>
             </div>
