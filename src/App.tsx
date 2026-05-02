@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'motion/react';
 import { ArrowRight, Activity, Thermometer, Radio, Fingerprint } from 'lucide-react';
 import { CustomCursor } from './components/CustomCursor';
@@ -10,11 +10,10 @@ import { AmbientMatrix } from './components/AmbientMatrix';
 import { CyberHUD } from './components/CyberHUD';
 import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
-import { AcquisitionGrid } from './components/AcquisitionGrid';
 import { GlitchText } from './components/GlitchText';
-import { ShopifyExport } from './components/ShopifyExport';
-import { CustomizationProvider, useCustomization } from './lib/customizationStore';
-import { AdminConsole } from './components/AdminConsole';
+
+const AcquisitionGrid = lazy(() => import('./components/AcquisitionGrid').then(module => ({ default: module.AcquisitionGrid })));
+const ShopifyExport = lazy(() => import('./components/ShopifyExport').then(module => ({ default: module.ShopifyExport })));
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
@@ -281,9 +280,13 @@ export default function App() {
               </motion.div>
             </motion.main>
           ) : activeView === 'assets' ? (
-             <AcquisitionGrid key="assets" onClose={() => setActiveView('main')} />
+             <Suspense fallback={<div className="flex-1 flex items-center justify-center text-[#c6b89e]"><ScrambleText text="INITIALIZING..." /></div>}>
+               <AcquisitionGrid key="assets" onClose={() => setActiveView('main')} />
+             </Suspense>
           ) : activeView === 'shopify' ? (
-             <ShopifyExport key="shopify" onClose={() => setActiveView('main')} />
+             <Suspense fallback={<div className="flex-1 flex items-center justify-center text-[#c6b89e]"><ScrambleText text="INITIALIZING..." /></div>}>
+               <ShopifyExport key="shopify" onClose={() => setActiveView('main')} />
+             </Suspense>
           ) : null}
         </AnimatePresence>
 

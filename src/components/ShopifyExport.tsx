@@ -874,7 +874,7 @@ const shopifyAcquisitionGridLiquid = `{% schema %}
     <a href="{{ product.url }}" class="sanctum-card group">
       <div class="card-inner">
         <div class="card-image-wrap">
-          <img src="{{ product.featured_image | img_url: '800x' }}" alt="{{ product.title }}" class="card-img" />
+          <img src="{{ product.featured_image | img_url: '800x' }}" alt="{{ product.title }}" loading="lazy" decoding="async" class="card-img" />
         </div>
         <div class="card-data">
           <h3 class="product-title scramble-text" data-scramble-hover="true">{{ product.title }}</h3>

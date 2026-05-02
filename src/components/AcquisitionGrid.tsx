@@ -133,6 +133,8 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
                 <img 
                   src={`https://images.unsplash.com/photo-${asset.img}?q=80&w=1200&auto=format&fit=crop`}
                   alt={asset.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover grayscale opacity-40 group-hover:opacity-80 group-hover:scale-105 transition-all duration-[1.5s] ease-out mix-blend-screen"
                 />
                 
