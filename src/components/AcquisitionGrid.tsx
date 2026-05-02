@@ -102,6 +102,8 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
               key={asset.id}
               initial={{ opacity: 0, y: 50, filter: "blur(10px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              whileHover={{ y: -8, transition: { duration: 0.3 } }}
+              whileTap={{ scale: 0.98 }}
               transition={{ delay: i * 0.15 + 0.2, duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
               className="group cursor-pointer"
               onClick={() => setSelectedAsset(asset)}
@@ -300,16 +302,18 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
                     <div className="text-3xl md:text-5xl font-mono tracking-widest text-[#c6b89e]">{selectedAsset.price}</div>
                   </div>
                   
-                  <button 
+                  <motion.button 
                     onClick={() => {
                         alert('CONFIDENTIAL INQUIRY INITIATED. STANDBY FOR AGENT HANDOFF.');
                         setSelectedAsset(null);
                     }}
                     aria-label="Initiate inquiry for this asset"
+                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.02 }}
                     className="w-full md:w-auto px-10 py-5 bg-[#ff4a00] text-black font-sans font-bold text-[12px] tracking-[4px] uppercase hover:bg-white hover:shadow-[0_0_30px_rgba(255,74,0,0.6)] transition-all duration-500 cursor-pointer text-center group focus:outline-none focus:ring-2 focus:ring-[#ff4a00] focus:ring-offset-2 focus:ring-offset-black"
                   >
                     <span className="relative z-10">Initiate Inquiry</span>
-                  </button>
+                  </motion.button>
                 </motion.div>
               </div>
             </motion.div>

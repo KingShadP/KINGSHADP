@@ -17,7 +17,25 @@ const ShopifyExport = lazy(() => import('./components/ShopifyExport').then(modul
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
+  const [videoLoaded, setVideoLoaded] = useState(false);
   const [activeView, setActiveView] = useState<'main' | 'assets' | 'shopify'>('main');
+
+  // Performance: Only load heavy video assets after boot sequence and on fast connections
+  const [useVideo, setUseVideo] = useState(true);
+  
+  useEffect(() => {
+    // Basic adaptive check: skip video on slow networks
+    if ('connection' in navigator) {
+      const conn = (navigator as any).connection;
+      if (conn.saveData || (conn.effectiveType && ['2g', '3g'].includes(conn.effectiveType))) {
+        setUseVideo(false);
+      }
+    }
+  }, []);
+
+  const videoSrc = (!isBooting && useVideo) ? "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-luxury-resort-in-the-mountains-41834-large.mp4" : undefined;
+  const basePoster = "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=2000&auto=format&fit=crop";
+  const luxuryPoster = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2000&auto=format&fit=crop";
 
   const mouseX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
   const mouseY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
@@ -65,32 +83,39 @@ export default function App() {
           {/* Film Grain Noise Overlay */}
           <div className="absolute inset-0 z-50 pointer-events-none opacity-[0.03] mix-blend-screen" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}></div>
 
-          {/* Base Cinematic Image - Grayscale -> Changed to Interstellar Video */}
-          <motion.video 
-            initial={{ scale: 1.3, opacity: 0 }}
-            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.25 }}
-            transition={{ duration: 8, ease: "easeOut" }}
-            src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" 
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-screen saturate-0"
-          />
+          {/* Base Cinematic Image - Grayscale -> Changed to Ultra-Luxury Mountain Resort */}
+          {videoSrc && (
+            <motion.video 
+              initial={{ scale: 1.3, opacity: 0 }}
+              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.25 }}
+              transition={{ duration: 8, ease: "easeOut" }}
+              src={videoSrc}
+              poster={basePoster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              onLoadedData={() => setVideoLoaded(true)}
+              className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-screen saturate-0 transition-opacity duration-1000"
+            />
+          )}
 
-          {/* Lens Reveal Image - High Contrast Gold -> Changed to Video Lens */}
-          <motion.video
-            initial={{ scale: 1.3, opacity: 0 }}
-            animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.6 }}
-            transition={{ duration: 8, ease: "easeOut" }}
-            style={{ WebkitMaskImage: maskImage, maskImage }}
-            src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover mix-blend-plus-lighter sepia-[0.8] saturate-[3] hue-rotate-[-10deg] contrast-[1.5]"
-          />
+          {/* Lens Reveal Image - High Contrast Gold -> Changed to Luxury Asset Video */}
+          {videoSrc && (
+            <motion.video
+              initial={{ scale: 1.3, opacity: 0 }}
+              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.6 }}
+              transition={{ duration: 8, ease: "easeOut" }}
+              style={{ WebkitMaskImage: maskImage, maskImage }}
+              src={videoSrc}
+              poster={luxuryPoster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover mix-blend-plus-lighter sepia-[0.8] saturate-[3] hue-rotate-[-10deg] contrast-[1.5] transition-opacity duration-1000"
+            />
+          )}
 
           {/* Experimental UI Grid Lines */}
           <div className="absolute inset-0 border-[0.5px] border-[#c6b89e]/[0.02] grid grid-cols-4 grid-rows-4 pointer-events-none mix-blend-screen z-20">
@@ -143,16 +168,18 @@ export default function App() {
               { id: 'ASSETS', action: () => setActiveView('assets') },
               { id: 'THEME EXPORT', action: () => setActiveView('shopify') }
             ].map((item, index) => (
-              <button 
+              <motion.button 
                 key={item.id} 
                 onClick={item.action} 
                 aria-label={`Navigate to ${item.id}`}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.95 }}
                 className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
               >
                 <span className="text-[7px] opacity-30 absolute -top-4 -right-2">0{index + 1}</span>
                 <ScrambleText text={item.id} delay={2500} duration={1000} triggerOnHover />
                 <span className="absolute bottom-0 right-0 w-0 h-[1px] bg-[#c6b89e] transition-all duration-500 group-hover:w-full" />
-              </button>
+              </motion.button>
             ))}
           </nav>
         </header>
@@ -189,7 +216,11 @@ export default function App() {
                        </span>
                     </div>
                     
-                    <h2 className="font-serif text-6xl md:text-8xl xl:text-[140px] font-normal leading-[0.85] tracking-tighter text-white mb-10 drop-shadow-2xl mix-blend-screen overflow-hidden flex flex-col group cursor-pointer relative" style={{ transform: "translateZ(40px)" }}>
+                    <motion.h2 
+                      whileHover={{ scale: 1.01, originX: 0 }}
+                      className="font-serif text-6xl md:text-8xl xl:text-[140px] font-normal leading-[0.85] tracking-tighter text-white mb-10 drop-shadow-2xl mix-blend-screen overflow-hidden flex flex-col group cursor-pointer relative" 
+                      style={{ transform: "translateZ(40px)" }}
+                    >
                       
                       {/* OFF-WHITE identity tag */}
                       <motion.div 
@@ -207,7 +238,7 @@ export default function App() {
                           <span className="block ml-0 md:ml-20"><KineticText text="Partition." delay={2.8} /></span>
                         </>
                       )}
-                    </h2>
+                    </motion.h2>
                     
                     <div className="grid grid-cols-1 md:grid-cols-[1.5fr_auto] gap-16 border-t border-[#c6b89e]/30 pt-12 mt-16 max-w-4xl relative" style={{ transform: "translateZ(20px)" }}>
                       <div className="absolute top-0 left-0 w-24 h-[1px] bg-[#c6b89e] shadow-[0_0_15px_rgba(198,184,158,0.8)]" />
@@ -219,21 +250,24 @@ export default function App() {
                       
                       <div className="flex flex-col justify-start gap-5 shrink-0 min-w-[320px]">
                         <MagneticButton strength={60} className="w-full">
-                          <button 
+                          <motion.button 
                             onClick={() => setActiveView('assets')} 
                             aria-label="Initiate Deploy"
+                            whileTap={{ scale: 0.97 }}
                             className="flex items-center justify-between gap-12 px-10 py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[10px] tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
                           >
                             <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" delay={3000} duration={800} /></span>
                             <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-4 transition-transform duration-500" />
-                          </button>
+                          </motion.button>
                         </MagneticButton>
-                        <button 
+                        <motion.button 
                           aria-label="Reject proposal"
-                          className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-colors self-end mt-4 hover:tracking-[8px] duration-500 origin-right cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
+                          whileHover={{ letterSpacing: '8px' }}
+                          whileTap={{ scale: 0.95 }}
+                          className="text-[9px] font-mono tracking-[5px] uppercase text-white/30 hover:text-[#c6b89e] transition-all self-end mt-4 duration-500 origin-right cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
                         >
                            [ REJECT PROPOSAL ]
-                        </button>
+                        </motion.button>
                       </div>
                     </div>
                   </motion.div>
@@ -258,14 +292,22 @@ export default function App() {
                      transition={{ duration: 1.5, delay: 1.2 }}
                      className="grid grid-cols-2 gap-10"
                    >
-                     <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
+                     <motion.div 
+                        whileHover={{ y: -5, borderColor: 'rgba(198,184,158,0.6)', scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group transition-colors duration-500 cursor-pointer shadow-2xl"
+                     >
                         <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
                         <Thermometer className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
                         <div className="text-5xl font-serif text-white mb-6 mt-4 relative z-10 drop-shadow-lg group-hover:text-[#c6b89e] transition-colors">82°</div>
                         <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Sensory Payload</div>
                         <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Aegean Sea, GR</div>
-                     </div>
-                     <div className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group hover:border-[#c6b89e]/60 transition-colors duration-500 cursor-pointer shadow-2xl">
+                     </motion.div>
+                     <motion.div 
+                        whileHover={{ y: -5, borderColor: 'rgba(198,184,158,0.6)', scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 p-8 flex flex-col relative overflow-hidden group transition-colors duration-500 cursor-pointer shadow-2xl"
+                     >
                         <div className="absolute inset-0 bg-[#c6b89e]/10 scale-y-0 group-hover:scale-y-100 origin-bottom transition-transform duration-700" />
                         <Radio className="w-5 h-5 text-[#c6b89e] absolute top-8 right-8 mix-blend-screen opacity-50 group-hover:opacity-100 transition-opacity" />
                         <div className="flex items-center gap-4 mb-6 mt-6 relative z-10">
@@ -274,7 +316,7 @@ export default function App() {
                         </div>
                         <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Neural Filter</div>
                         <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Acoustic Void</div>
-                     </div>
+                     </motion.div>
                    </motion.div>
                 </div>
               </motion.div>

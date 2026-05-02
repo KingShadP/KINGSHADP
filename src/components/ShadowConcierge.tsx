@@ -107,15 +107,17 @@ export function ShadowConcierge() {
         </AnimatePresence>
 
         <MagneticButton strength={40}>
-          <button 
+          <motion.button 
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Close Concierge Menu" : "Open Concierge Menu"}
             aria-expanded={isOpen}
+            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.05 }}
             className="bg-black/80 backdrop-blur-3xl border border-[#c6b89e]/30 hover:border-[#c6b89e] text-white px-6 py-5 flex items-center gap-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(198,184,158,0.2)] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
           >
             <div className="relative">
               <Network className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:text-[#c6b89e] transition-colors relative z-10" />
-              {isOpen && <span className="absolute inset-0 bg-[#c6b89e]/50 blur-md rounded-full" />}
+              {isOpen && <motion.span layoutId="glow" className="absolute inset-0 bg-[#c6b89e]/50 blur-md rounded-full" />}
             </div>
             
             <div className="flex flex-col items-start leading-[1.2]">
@@ -126,7 +128,7 @@ export function ShadowConcierge() {
                 {isOpen ? <ScrambleText text="TERMINATE LINK" delay={100} duration={800} /> : <ScrambleText text="SYSTEM UPLINK" delay={100} duration={800} />}
               </span>
             </div>
-          </button>
+          </motion.button>
         </MagneticButton>
       </div>
     </>

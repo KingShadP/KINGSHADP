@@ -606,9 +606,9 @@ const shopifyLandingLiquid = `{% layout none %}
 <body>
   <div class="noise-overlay"></div>
   
-  <!-- Add your video asset URL here -->
-  <video class="bg-video" autoplay loop muted playsinline>
-    <source src="https://cdn.pixabay.com/video/2021/04/13/70864-536413234_large.mp4" type="video/mp4">
+  <!-- High-Resolution Luxury Asset URL -->
+  <video class="bg-video" autoplay loop muted playsinline preload="metadata" poster="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2000&auto=format&fit=crop">
+    <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-luxury-car-driving-through-the-city-at-night-41832-large.mp4" type="video/mp4">
   </video>
 
   <div class="sanctum-layout">
@@ -631,6 +631,17 @@ const shopifyLandingLiquid = `{% layout none %}
 
   <!-- Include the Scramble JS script here -->
   <script>
+    // Adaptive Loading: Only play video on fast connections
+    document.addEventListener('DOMContentLoaded', () => {
+      const video = document.querySelector('.bg-video');
+      if (video && navigator.connection) {
+        const conn = navigator.connection;
+        if (conn.saveData || (conn.effectiveType && ['2g', '3g'].includes(conn.effectiveType))) {
+          video.remove(); // Fallback to poster in CSS/Poster attribute
+        }
+      }
+    });
+
     class SanctumScramble {
       constructor(el) {
         this.el = el;

@@ -41,8 +41,16 @@ export function AmbientMatrix() {
     window.addEventListener('resize', onResize);
 
     let animationFrame: number;
+    let time = 0;
+
     const render = () => {
+      time += 0.005;
       ctx.clearRect(0, 0, width, height);
+
+      // Subtle base hue shift over time (cycling around the brand gold)
+      const baseHue = 40 + Math.sin(time * 0.5) * 5; 
+      const brandGold = `hsl(${baseHue}, 27%, 69%)`;
+      const brandGoldTransparent = (alpha: number) => `hsla(${baseHue}, 27%, 69%, ${alpha})`;
 
       for (let i = 0; i < particleCount; i++) {
         const p = particles[i];
@@ -52,7 +60,16 @@ export function AmbientMatrix() {
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        ctx.fillStyle = 'rgba(198, 184, 158, 0.4)';
+        // Mouse proximity for individual particle highlights
+        const mdx = p.x - mouseX;
+        const mdy = p.y - mouseY;
+        const mDistSq = mdx * mdx + mdy * mdy;
+        const isNearMouse = mDistSq < 40000;
+        
+        ctx.fillStyle = isNearMouse 
+          ? `hsla(${baseHue + 20}, 50%, 80%, 0.6)` // Brighter/Whiter highlight near mouse
+          : brandGoldTransparent(0.4);
+
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -65,7 +82,8 @@ export function AmbientMatrix() {
           const dist = dx * dx + dy * dy;
 
           if (dist < 15000) {
-            ctx.strokeStyle = `rgba(198, 184, 158, ${(15000 - dist) / 15000 * 0.15})`;
+            const alpha = (15000 - dist) / 15000 * 0.15;
+            ctx.strokeStyle = brandGoldTransparent(alpha);
             ctx.lineWidth = 0.5;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
@@ -75,12 +93,10 @@ export function AmbientMatrix() {
         }
 
         // Connect to mouse
-        const mdx = p.x - mouseX;
-        const mdy = p.y - mouseY;
-        const mDist = mdx * mdx + mdy * mdy;
-
-        if (mDist < 40000) {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(40000 - mDist) / 40000 * 0.3})`;
+        if (isNearMouse) {
+          const alpha = (40000 - mDistSq) / 40000 * 0.3;
+          // Tactical blue-ish shift for the mouse connection to distinguish it
+          ctx.strokeStyle = `hsla(200, 40%, 80%, ${alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);

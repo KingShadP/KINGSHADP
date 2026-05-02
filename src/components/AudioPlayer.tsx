@@ -103,30 +103,35 @@ export function AudioPlayer() {
       <div className="relative z-10 mt-6 pt-6 border-t border-white/10">
         <div className="flex justify-between items-center px-0">
           <div className="flex items-center gap-6">
-            <button 
+            <motion.button 
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause Audio" : "Play Audio"}
+              whileTap={{ scale: 0.9 }}
               className="w-12 h-12 rounded-none border border-[#c6b89e]/30 text-[#c6b89e] flex items-center justify-center hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 cursor-pointer relative overflow-hidden group/btn focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
             >
               <div className="absolute inset-0 bg-gradient-to-t from-[#c6b89e]/20 to-transparent translate-y-full group-hover/btn:translate-y-0 transition-transform" />
               {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current relative z-10" /> : <Play className="w-3.5 h-3.5 fill-current ml-0.5 relative z-10" />}
-            </button>
+            </motion.button>
 
             <div className="flex items-center gap-1">
-              <button 
+              <motion.button 
                 onClick={() => handleSeek('backward')} 
                 aria-label="Rewind 10 seconds"
+                whileTap={{ scale: 0.8 }}
+                whileHover={{ scale: 1.1 }}
                 className="text-white/20 hover:text-[#c6b89e] transition-colors cursor-pointer p-2 focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black rounded-sm"
               >
                 <Rewind className="w-3 h-3" />
-              </button>
-              <button 
+              </motion.button>
+              <motion.button 
                 onClick={() => handleSeek('forward')} 
                 aria-label="Fast forward 10 seconds"
+                whileTap={{ scale: 0.8 }}
+                whileHover={{ scale: 1.1 }}
                 className="text-white/20 hover:text-[#c6b89e] transition-colors cursor-pointer p-2 focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black rounded-sm"
               >
                 <FastForward className="w-3 h-3" />
-              </button>
+              </motion.button>
             </div>
           </div>
 
