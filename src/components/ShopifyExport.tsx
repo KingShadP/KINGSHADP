@@ -409,14 +409,230 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- Usage Example: -->
 <!-- <h2 class="scramble-text" data-scramble-duration="2000" data-scramble-hover="true">MISSION CRITICAL</h2> -->`;
 
+const shopifyLandingLiquid = `{% layout none %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} | The Sanctum</title>
+  <style>
+    :root {
+      --color-background: #020202;
+      --color-foreground: #ffffff;
+      --color-accent-gold: #c6b89e;
+      --color-accent-tactical: #ff4a00;
+      --border-thin: 1px solid rgba(198, 184, 158, 0.2);
+    }
+    body {
+      margin: 0; background: #000; color: #fff;
+      font-family: 'Inter', sans-serif; overflow-x: hidden;
+    }
+    
+    /* Noise Overlay */
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 50; pointer-events: none;
+      opacity: 0.03; mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E");
+    }
+
+    /* Video Background */
+    .bg-video {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: 0; opacity: 0.4; mix-blend-mode: color-dodge;
+      filter: sepia(100%) hue-rotate(330deg) saturate(200%) contrast(1.2) brightness(0.6);
+      transform: scale(1.1); animation: heartbeat 10s infinite;
+    }
+    @keyframes heartbeat { 0%, 100% { transform: scale(1.1); filter: brightness(0.6); } 50% { transform: scale(1.15); filter: brightness(0.7); } }
+
+    /* UI Layout */
+    .sanctum-layout {
+      position: relative; z-index: 10; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem;
+    }
+
+    .glass-panel {
+      border: var(--border-thin);
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(16px);
+      padding: 3rem;
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Crosshairs */
+    .crosshair { position: absolute; width: 20px; height: 20px; border: 1px solid transparent; }
+    .crosshair-tl { top: -1px; left: -1px; border-top-color: var(--color-accent-gold); border-left-color: var(--color-accent-gold); }
+    .crosshair-tr { top: -1px; right: -1px; border-top-color: var(--color-accent-gold); border-right-color: var(--color-accent-gold); }
+    .crosshair-bl { bottom: -1px; left: -1px; border-bottom-color: var(--color-accent-gold); border-left-color: var(--color-accent-gold); }
+    .crosshair-br { bottom: -1px; right: -1px; border-bottom-color: var(--color-accent-gold); border-right-color: var(--color-accent-gold); }
+
+    .identity-tag {
+      background-color: var(--color-accent-tactical); color: #000;
+      font-weight: bold; font-size: 0.8rem; padding: 4px 12px;
+      text-transform: uppercase; letter-spacing: 4px;
+      transform: rotate(12deg); display: inline-block;
+      box-shadow: 0 10px 20px rgba(255, 74, 0, 0.3);
+      position: absolute; top: -15px; right: 20px;
+    }
+
+    h1 { font-family: 'Playfair Display', serif; font-size: 4rem; text-transform: uppercase; margin: 0 0 1rem 0; letter-spacing: -0.05em; font-weight: 300; }
+    p { font-family: 'JetBrains Mono', monospace; color: var(--color-accent-gold); text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.6; font-size: 0.85rem; margin-bottom: 2rem; }
+    
+    .btn {
+      display: inline-block;
+      background: transparent; color: var(--color-accent-gold);
+      border: 1px solid var(--color-accent-gold);
+      font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+      letter-spacing: 4px; font-size: 0.75rem; padding: 16px 32px;
+      transition: all 0.4s ease; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--color-accent-gold); color: #000; box-shadow: 0 0 30px rgba(198, 184, 158, 0.3); }
+
+    /* Text Scramble Setup */
+    .scramble-text { display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+  
+  <!-- Add your video asset URL here -->
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="https://cdn.pixabay.com/video/2021/04/13/70864-536413234_large.mp4" type="video/mp4">
+  </video>
+
+  <div class="sanctum-layout">
+    <div class="glass-panel">
+      <div class="crosshair crosshair-tl"></div>
+      <div class="crosshair crosshair-tr"></div>
+      <div class="crosshair crosshair-bl"></div>
+      <div class="crosshair crosshair-br"></div>
+      
+      <div class="identity-tag">IDENTITY</div>
+      
+      <h1 class="scramble-text" data-scramble-duration="2000">{{ page.title | default: "THE SANCTUM" }}</h1>
+      <p class="scramble-text" data-scramble-duration="3000" data-scramble-delay="500">
+        {{ page.content | strip_html | default: "TACTICAL ESPIONAGE OPERATIONS.<br>AWAITING CLEARANCE. PROCEED WITH CAUTION." }}
+      </p>
+      
+      <a href="/collections/all" class="btn">ACCESS ARCHIVES</a>
+    </div>
+  </div>
+
+  <!-- Include the Scramble JS script here -->
+  <script>
+    class SanctumScramble {
+      constructor(el) {
+        this.el = el;
+        this.chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*()_+{}|[]<>';
+        this.originalText = el.innerText;
+        this.duration = parseInt(el.dataset.scrambleDuration) || 1500;
+        this.delay = parseInt(el.dataset.scrambleDelay) || 0;
+        this.triggerOnHover = el.dataset.scrambleHover === 'true';
+        this.isAnimating = false;
+        this.triggerCount = 0;
+
+        this.init();
+      }
+
+      init() {
+        setTimeout(() => this.startAnimation(), this.delay);
+        if (this.triggerOnHover) {
+          this.el.addEventListener('mouseenter', () => {
+            if (!this.isAnimating) this.startAnimation();
+          });
+        }
+      }
+
+      startAnimation() {
+        let startTime;
+        this.triggerCount++;
+        const currentTrigger = this.triggerCount;
+        this.isAnimating = true;
+
+        const animate = (timestamp) => {
+          if (this.triggerCount !== currentTrigger) return;
+          if (!startTime) startTime = timestamp;
+          
+          const elapsed = timestamp - startTime;
+          const progress = Math.min(elapsed / this.duration, 1);
+          const revealIndex = Math.floor(progress * this.originalText.length);
+
+          let result = '';
+          for (let i = 0; i < this.originalText.length; i++) {
+            if (i < revealIndex) {
+              result += this.originalText[i];
+            } else if (this.originalText[i] === ' ') {
+              result += ' ';
+            } else {
+              result += this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+          }
+
+          this.el.innerText = result;
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            this.el.innerText = this.originalText;
+            this.isAnimating = false;
+          }
+        };
+
+        requestAnimationFrame(animate);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.scramble-text').forEach(el => new SanctumScramble(el));
+    });
+  </script>
+</body>
+</html>
+`;
+
+const shopifyInstructions = `INTEGRATION PROTOCOL [SHOPIFY]
+
+WARNING: ALWAYS DUPLICATE YOUR THEME BEFORE OVERRIDING CORE FILES.
+
+[1] BASE_CSS
+- Navigate: Online Store > Themes > [...] > Edit Code
+- Locate: Assets > base.css (or theme.css)
+- Action: Paste the base.css payload at the very bottom of the file.
+
+[2] SETTINGS_SCHEMA (Advanced)
+- Locate: Config > settings_schema.json
+- CRITICAL WARNING: DO NOT replace the whole file with this code! If you delete everything, you will lose all of Shopify's default settings (cart, header, footer options, etc).
+- Action: The file is a massive JSON array: [ ... ]. You need to carefully copy the individual objects { ... } from the payload we provided, and paste them *inside* your existing array, taking care to use commas correctly. Alternatively, if you already have a "Colors" or "Typography" section, replace just those objects.
+
+[3] SETTINGS_DATA (Advanced)
+- Locate: Config > settings_data.json
+- CRITICAL WARNING: DO NOT replace the whole file!
+- Action: Find the "current": { ... } object inside. Inside that, update your existing color and font keys with the exact hex codes and font references provided in the payload.
+
+[4] INTERACTIVE SCRIPTS (CURSOR & SCRAMBLE)
+- Locate: Layout > theme.liquid
+- Action: Scroll to the absolute bottom. Paste both JS payloads immediately before the closing </body> tag.
+
+[5] FULL LANDING PAGE
+- Navigate: Templates > Add a new template > select 'page' > select 'Liquid'
+- Name it 'the-sanctum' (creates page.the-sanctum.liquid).
+- Action: YES, delete EVERY line of the default code generated by Shopify. The file should be completely empty. THEN, paste the entire "Landing Page (Liquid)" payload provided below into it.
+- Final step: Go to Pages > Create Page > Assign the 'the-sanctum' theme template to your new page. Make sure this page is set as your homepage in navigation if intended.`;
+
 export function ShopifyExport({ onClose }: { onClose: () => void }) {
   const [copiedCSS, setCopiedCSS] = useState(false);
   const [copiedSchema, setCopiedSchema] = useState(false);
   const [copiedData, setCopiedData] = useState(false);
   const [copiedCursor, setCopiedCursor] = useState(false);
   const [copiedScramble, setCopiedScramble] = useState(false);
+  const [copiedLanding, setCopiedLanding] = useState(false);
+  const [copiedInstructions, setCopiedInstructions] = useState(false);
 
-  const copyToClipboard = (text: string, type: 'css' | 'schema' | 'data' | 'cursor' | 'scramble') => {
+  const copyToClipboard = (text: string, type: 'css' | 'schema' | 'data' | 'cursor' | 'scramble' | 'landing' | 'instructions') => {
     navigator.clipboard.writeText(text);
     if (type === 'css') {
       setCopiedCSS(true);
@@ -430,9 +646,15 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
     } else if (type === 'cursor') {
       setCopiedCursor(true);
       setTimeout(() => setCopiedCursor(false), 2000);
-    } else {
+    } else if (type === 'scramble') {
       setCopiedScramble(true);
       setTimeout(() => setCopiedScramble(false), 2000);
+    } else if (type === 'landing') {
+      setCopiedLanding(true);
+      setTimeout(() => setCopiedLanding(false), 2000);
+    } else {
+      setCopiedInstructions(true);
+      setTimeout(() => setCopiedInstructions(false), 2000);
     }
   };
 
@@ -469,6 +691,25 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
 
         <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#c6b89e]/10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1px]">
+            {/* Instructions Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group md:col-span-2 lg:col-span-3 border-b border-[#c6b89e]/10">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#ff4a00]/5">
+                <span className="font-mono text-[10px] tracking-[4px] text-white uppercase font-bold">Integration Protocol</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyInstructions, 'instructions')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-white/50 hover:text-black hover:bg-white border border-transparent hover:border-white hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedInstructions ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedInstructions ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6 bg-black">
+                <pre className="font-mono text-[11px] text-white/90 leading-loose">
+                  <code>{shopifyInstructions}</code>
+                </pre>
+              </div>
+            </div>
+
             {/* CSS Module */}
             <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
               <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
@@ -560,6 +801,25 @@ export function ShopifyExport({ onClose }: { onClose: () => void }) {
               <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                 <pre className="font-mono text-[11px] text-[#ff4a00]/80 leading-relaxed">
                   <code>{shopifyScrambleJS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Landing Page Liquid Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#c6b89e] uppercase">Landing Page (Liquid)</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyLandingLiquid, 'landing')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#c6b89e]/50 hover:text-black hover:bg-[#c6b89e] border border-transparent hover:border-[#c6b89e] hover:shadow-[0_0_15px_rgba(198,184,158,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedLanding ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedLanding ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#c6b89e]/80 leading-relaxed">
+                  <code>{shopifyLandingLiquid}</code>
                 </pre>
               </div>
             </div>
