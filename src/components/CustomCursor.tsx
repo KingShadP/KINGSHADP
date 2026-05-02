@@ -7,12 +7,12 @@ export function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
 
-  // Smooth springs for tracking
-  const springX = useSpring(0, { stiffness: 1000, damping: 40, mass: 0.1 });
-  const springY = useSpring(0, { stiffness: 1000, damping: 40, mass: 0.1 });
+  // Fast springs for tracking to remove drag
+  const springX = useSpring(0, { stiffness: 1500, damping: 30, mass: 0.05 });
+  const springY = useSpring(0, { stiffness: 1500, damping: 30, mass: 0.05 });
   
-  const outerSpringX = useSpring(0, { stiffness: 150, damping: 20, mass: 0.5 });
-  const outerSpringY = useSpring(0, { stiffness: 150, damping: 20, mass: 0.5 });
+  const outerSpringX = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
+  const outerSpringY = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
 
   useEffect(() => {
     const updateMousePosition = (e: MouseEvent) => {
@@ -70,7 +70,7 @@ export function CustomCursor() {
       <motion.div
         className={cn(
           "fixed top-0 left-0 pointer-events-none mix-blend-difference rounded-full flex items-center justify-center border transition-all duration-300 z-[9999]",
-          isHovering ? "border-[#ff4a00]/60 bg-[#ff4a00]/10 backdrop-invert backdrop-hue-rotate-180 shadow-[0_0_40px_rgba(255,74,0,0.3)] ring-1 ring-white/10" : "border-[#c6b89e]/30 bg-transparent ring-1 ring-white/5"
+          isHovering ? "border-[#ff4a00]/80 bg-[#ff4a00]/20 shadow-[0_0_20px_rgba(255,74,0,0.4)]" : "border-[#c6b89e]/30 bg-transparent ring-1 ring-white/5"
         )}
         style={{ 
           x: outerSpringX, 
@@ -79,10 +79,10 @@ export function CustomCursor() {
           translateY: '-50%',
         }}
         animate={{
-          width: isClicking ? 40 : isHovering ? 140 : 50,
-          height: isClicking ? 40 : isHovering ? 140 : 50,
+          width: isClicking ? 30 : isHovering ? 60 : 50,
+          height: isClicking ? 30 : isHovering ? 60 : 50,
         }}
-        transition={{ type: "spring", stiffness: 150, damping: 20, mass: 0.5 }}
+        transition={{ type: "spring", stiffness: 1500, damping: 30, mass: 0.1 }}
       >
          <div className={cn("w-[2px] h-[6px] absolute top-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
          <div className={cn("w-[2px] h-[6px] absolute bottom-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />

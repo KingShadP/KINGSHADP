@@ -12,10 +12,11 @@ import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
 import { AcquisitionGrid } from './components/AcquisitionGrid';
 import { GlitchText } from './components/GlitchText';
+import { ShopifyExport } from './components/ShopifyExport';
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
-  const [activeView, setActiveView] = useState<'main' | 'assets'>('main');
+  const [activeView, setActiveView] = useState<'main' | 'assets' | 'shopify'>('main');
 
   const mouseX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
   const mouseY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
@@ -139,7 +140,7 @@ export default function App() {
             {[
               { id: 'DOSSIER', action: () => setActiveView('main') },
               { id: 'ASSETS', action: () => setActiveView('assets') },
-              { id: 'VANGUARD', action: () => setActiveView('assets') }
+              { id: 'THEME EXPORT', action: () => setActiveView('shopify') }
             ].map((item, index) => (
               <button key={item.id} onClick={item.action} className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer">
                 <span className="text-[7px] opacity-30 absolute -top-4 -right-2">0{index + 1}</span>
@@ -265,9 +266,11 @@ export default function App() {
                 </div>
               </motion.div>
             </motion.main>
-          ) : (
+          ) : activeView === 'assets' ? (
              <AcquisitionGrid key="assets" onClose={() => setActiveView('main')} />
-          )}
+          ) : activeView === 'shopify' ? (
+             <ShopifyExport key="shopify" onClose={() => setActiveView('main')} />
+          ) : null}
         </AnimatePresence>
 
         <ShadowConcierge />

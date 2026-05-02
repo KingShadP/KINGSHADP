@@ -1,0 +1,572 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Copy, Check, Terminal } from 'lucide-react';
+import { GlitchText } from './GlitchText';
+
+const shopifyCSS = `/* ========================================================
+   THE SANCTUM | TACTICAL ESPIONAGE THEME
+   Shopify Custom CSS (base.css or theme.liquid)
+   ======================================================== */
+
+:root {
+  /* Core Palette */
+  --color-background: #020202;
+  --color-foreground: #ffffff;
+  --color-accent-gold: #c6b89e;
+  --color-accent-tactical: #ff4a00;
+  
+  /* Typography */
+  --font-heading-family: "Playfair Display", serif; /* Replace with your desired serif */
+  --font-body-family: "Inter", sans-serif;
+  --font-mono-family: "JetBrains Mono", monospace;
+  
+  /* Spacing & Borders */
+  --border-thin: 1px solid rgba(198, 184, 158, 0.2);
+  --border-tactical: 1px solid rgba(255, 74, 0, 0.4);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body-family);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3 {
+  font-family: var(--font-heading-family);
+  text-transform: uppercase;
+  letter-spacing: -0.05em;
+  font-weight: 300;
+}
+
+/* Tactical Data Elements */
+.tactical-label {
+  font-family: var(--font-mono-family);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--color-accent-gold);
+  opacity: 0.7;
+}
+
+/* Off-White Identity Tag */
+.identity-tag {
+  background-color: var(--color-accent-tactical);
+  color: #000;
+  font-family: var(--font-body-family);
+  font-weight: bold;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  transform: rotate(12deg);
+  display: inline-block;
+  box-shadow: 0 10px 20px rgba(255, 74, 0, 0.3);
+}
+
+/* Product Card - Anti-Template */
+.card-wrapper {
+  position: relative;
+  border: var(--border-thin);
+  background: black;
+  transition: all 0.5s ease;
+  cursor: crosshair;
+}
+
+.card-wrapper:hover {
+  border-color: rgba(198, 184, 158, 0.5);
+}
+
+.card-wrapper img {
+  filter: grayscale(100%) contrast(1.2);
+  mix-blend-mode: screen;
+  transition: all 1.5s ease;
+  opacity: 0.6;
+}
+
+.card-wrapper:hover img {
+  filter: grayscale(0%) contrast(1);
+  opacity: 1;
+  transform: scale(1.05); /* Slow zoom */
+}
+
+/* Crosshair Corners on Hover */
+.card-wrapper::before,
+.card-wrapper::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-wrapper:hover::before {
+  top: 10px; left: 10px;
+  border-top-color: var(--color-accent-gold);
+  border-left-color: var(--color-accent-gold);
+}
+
+.card-wrapper:hover::after {
+  bottom: 10px; right: 10px;
+  border-bottom-color: var(--color-accent-tactical);
+  border-right-color: var(--color-accent-tactical);
+}
+
+/* Buttons - Brutalist */
+.button, .btn {
+  background: transparent;
+  color: var(--color-accent-gold);
+  border: 1px solid var(--color-accent-gold);
+  font-family: var(--font-mono-family);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 0.75rem;
+  padding: 16px 32px;
+  transition: all 0.4s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.button:hover, .btn:hover {
+  background: var(--color-accent-gold);
+  color: #000;
+  box-shadow: 0 0 30px rgba(198, 184, 158, 0.3);
+}
+
+.button--primary {
+  background: var(--color-accent-tactical);
+  color: #000;
+  border-color: var(--color-accent-tactical);
+}
+
+.button--primary:hover {
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 30px rgba(255, 74, 0, 0.6);
+}
+
+/* Glitch Animation for text */
+@keyframes textGlitch {
+  0% { transform: translate(0) }
+  20% { transform: translate(-2px, 2px) }
+  40% { transform: translate(-2px, -2px) }
+  60% { transform: translate(2px, 2px) }
+  80% { transform: translate(2px, -2px) }
+  100% { transform: translate(0) }
+}
+.glitch-hover:hover {
+  animation: textGlitch 0.2s linear infinite both;
+  color: var(--color-accent-tactical);
+}`;
+
+const shopifySchemaJSON = `[
+  {
+    "name": "theme_info",
+    "theme_name": "The Sanctum Tactical",
+    "theme_author": "KingShadP",
+    "theme_version": "1.0.0",
+    "theme_documentation_url": "https://help.shopify.com",
+    "theme_support_url": "https://support.shopify.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background",
+        "default": "#020202"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_gold",
+        "label": "Accent Gold",
+        "default": "#c6b89e"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_tactical",
+        "label": "Accent Tactical",
+        "default": "#ff4a00"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading Font",
+        "default": "playfair_display_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body Font",
+        "default": "inter_n3"
+      }
+    ]
+  }
+]`;
+
+const shopifyDataJSON = `{
+  "current": {
+    "color_background": "#020202",
+    "color_text": "#ffffff",
+    "color_accent_gold": "#c6b89e",
+    "color_accent_tactical": "#ff4a00",
+    "font_heading": "playfair_display_n4",
+    "font_body": "inter_n3"
+  }
+}`;
+
+const shopifyCursorJS = `<!-- THE SANCTUM | CUSTOM CURSOR -->
+<!-- Add this to theme.liquid before closing </body> tag -->
+<div id="sanctum-cursor-core"></div>
+<div id="sanctum-cursor-ring">
+  <div class="line top-line"></div>
+  <div class="line bottom-line"></div>
+  <div class="line left-line"></div>
+  <div class="line right-line"></div>
+</div>
+<div id="sanctum-cursor-coords">
+   <span class="dot"></span>
+   <span id="coord-text">[0 x 0]</span>
+</div>
+
+<style>
+@media (pointer: fine) {
+  body, a, button, [role="button"], input, select, textarea { cursor: none; }
+}
+
+#sanctum-cursor-core {
+  position: fixed; top: 0; left: 0;
+  width: 4px; height: 4px; background: #ff4a00;
+  border-radius: 2px; pointer-events: none;
+  mix-blend-mode: screen; box-shadow: 0 0 15px #ff4a00;
+  transform: translate(-50%, -50%); z-index: 9999999;
+  transition: opacity 0.3s, transform 0.05s linear;
+}
+
+#sanctum-cursor-ring {
+  position: fixed; top: 0; left: 0;
+  width: 50px; height: 50px;
+  border: 1px solid rgba(198, 184, 158, 0.3); border-radius: 50%;
+  pointer-events: none; mix-blend-mode: difference;
+  transform: translate(-50%, -50%); z-index: 9999;
+  transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s, transform 0.15s ease-out;
+}
+
+#sanctum-cursor-ring.hovering {
+  width: 60px; height: 60px;
+  border-color: rgba(255, 74, 0, 0.8);
+  background: rgba(255, 74, 0, 0.2);
+  box-shadow: 0 0 20px rgba(255, 74, 0, 0.4);
+}
+
+#sanctum-cursor-ring.clicking { width: 30px; height: 30px; }
+
+.line { position: absolute; background: rgba(198, 184, 158, 0.8); transition: background 0.3s; }
+#sanctum-cursor-ring.hovering .line { background: #ff4a00; }
+
+.top-line { width: 2px; height: 6px; top: -3px; left: 50%; transform: translateX(-50%); }
+.bottom-line { width: 2px; height: 6px; bottom: -3px; left: 50%; transform: translateX(-50%); }
+.left-line { width: 6px; height: 2px; left: -3px; top: 50%; transform: translateY(-50%); }
+.right-line { width: 6px; height: 2px; right: -3px; top: 50%; transform: translateY(-50%); }
+
+#sanctum-cursor-coords {
+  position: fixed; top: 24px; left: 24px;
+  color: rgba(255, 74, 0, 0.8); font-family: monospace; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 3px;
+  pointer-events: none; z-index: 9999999;
+  display: flex; align-items: center; gap: 8px; transition: opacity 0.3s;
+}
+
+#sanctum-cursor-coords .dot {
+  width: 4px; height: 4px; background: #ff4a00;
+  border-radius: 50%; box-shadow: 0 0 8px #ff4a00; animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(pointer: coarse)').matches) return; // Ignore mobile
+
+  const core = document.getElementById('sanctum-cursor-core');
+  const ring = document.getElementById('sanctum-cursor-ring');
+  const coords = document.getElementById('sanctum-cursor-coords');
+  const coordText = document.getElementById('coord-text');
+
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  let ringX = mouseX, ringY = mouseY;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    core.style.transform = \`translate(calc(-50% + \${mouseX}px), calc(-50% + \${mouseY}px))\`;
+    coordText.textContent = \`[\${Math.round(mouseX)} x \${Math.round(mouseY)}]\`;
+  });
+
+  const loop = () => {
+    ringX += (mouseX - ringX) * 0.2; ringY += (mouseY - ringY) * 0.2;
+    ring.style.transform = \`translate(calc(-50% + \${ringX}px), calc(-50% + \${ringY}px))\`;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  document.addEventListener('mousedown', () => ring.classList.add('clicking'));
+  document.addEventListener('mouseup', () => ring.classList.remove('clicking'));
+
+  document.querySelectorAll('a, button, input, select, textarea, [role="button"]').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.classList.add('hovering'); core.style.opacity = '0'; coords.style.opacity = '0'; });
+    el.addEventListener('mouseleave', () => { ring.classList.remove('hovering'); core.style.opacity = '1'; coords.style.opacity = '1'; });
+  });
+});
+</script>`;
+
+const shopifyScrambleJS = `<!-- THE SANCTUM | SCRAMBLE TEXT EFFECT -->
+<!-- Add this to theme.liquid before closing </body> tag -->
+<script>
+class SanctumScramble {
+  constructor(el) {
+    this.el = el;
+    this.chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*()_+{}|[]<>';
+    this.originalText = el.innerText;
+    this.duration = parseInt(el.dataset.scrambleDuration) || 1500;
+    this.delay = parseInt(el.dataset.scrambleDelay) || 0;
+    this.triggerOnHover = el.dataset.scrambleHover === 'true';
+    this.isAnimating = false;
+    this.triggerCount = 0;
+
+    this.init();
+  }
+
+  init() {
+    setTimeout(() => this.startAnimation(), this.delay);
+    if (this.triggerOnHover) {
+      this.el.addEventListener('mouseenter', () => {
+        if (!this.isAnimating) this.startAnimation();
+      });
+    }
+  }
+
+  startAnimation() {
+    let startTime;
+    this.triggerCount++;
+    const currentTrigger = this.triggerCount;
+    this.isAnimating = true;
+
+    const animate = (timestamp) => {
+      if (this.triggerCount !== currentTrigger) return;
+      if (!startTime) startTime = timestamp;
+      
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / this.duration, 1);
+      const revealIndex = Math.floor(progress * this.originalText.length);
+
+      let result = '';
+      for (let i = 0; i < this.originalText.length; i++) {
+        if (i < revealIndex) {
+          result += this.originalText[i];
+        } else if (this.originalText[i] === ' ') {
+          result += ' ';
+        } else {
+          result += this.chars[Math.floor(Math.random() * this.chars.length)];
+        }
+      }
+
+      this.el.innerText = result;
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        this.el.innerText = this.originalText;
+        this.isAnimating = false;
+      }
+    };
+
+    requestAnimationFrame(animate);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.scramble-text').forEach(el => new SanctumScramble(el));
+});
+</script>
+
+<!-- Usage Example: -->
+<!-- <h2 class="scramble-text" data-scramble-duration="2000" data-scramble-hover="true">MISSION CRITICAL</h2> -->`;
+
+export function ShopifyExport({ onClose }: { onClose: () => void }) {
+  const [copiedCSS, setCopiedCSS] = useState(false);
+  const [copiedSchema, setCopiedSchema] = useState(false);
+  const [copiedData, setCopiedData] = useState(false);
+  const [copiedCursor, setCopiedCursor] = useState(false);
+  const [copiedScramble, setCopiedScramble] = useState(false);
+
+  const copyToClipboard = (text: string, type: 'css' | 'schema' | 'data' | 'cursor' | 'scramble') => {
+    navigator.clipboard.writeText(text);
+    if (type === 'css') {
+      setCopiedCSS(true);
+      setTimeout(() => setCopiedCSS(false), 2000);
+    } else if (type === 'schema') {
+      setCopiedSchema(true);
+      setTimeout(() => setCopiedSchema(false), 2000);
+    } else if (type === 'data') {
+      setCopiedData(true);
+      setTimeout(() => setCopiedData(false), 2000);
+    } else if (type === 'cursor') {
+      setCopiedCursor(true);
+      setTimeout(() => setCopiedCursor(false), 2000);
+    } else {
+      setCopiedScramble(true);
+      setTimeout(() => setCopiedScramble(false), 2000);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      animate={{ opacity: 1, backdropFilter: "blur(24px)" }}
+      exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      transition={{ duration: 0.8 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-12 bg-black/80"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.98, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.98, y: 20 }}
+        className="bg-[#020202] border border-[#c6b89e]/20 w-full max-w-[1200px] h-[90vh] flex flex-col relative shadow-[0_0_100px_rgba(0,0,0,1)] ring-1 ring-[#ff4a00]/20"
+      >
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#ff4a00] to-transparent opacity-50" />
+        
+        <div className="p-6 md:p-10 border-b border-[#c6b89e]/10 flex justify-between items-center bg-black/40">
+          <div className="flex items-center gap-4">
+            <Terminal className="w-5 h-5 text-[#ff4a00]" />
+            <h2 className="font-serif text-2xl tracking-widest uppercase text-white">
+               <GlitchText text="Shopify Export Payload" />
+            </h2>
+          </div>
+          <button 
+            onClick={onClose}
+            className="p-2 text-[#c6b89e]/50 hover:text-[#ff4a00] hover:bg-[#ff4a00]/10 hover:shadow-[0_0_15px_rgba(255,74,0,0.3)] border border-transparent hover:border-[#ff4a00]/30 transition-all duration-300 hover:scale-110 active:scale-95 rounded-full"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#c6b89e]/10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1px]">
+            {/* CSS Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#c6b89e] uppercase">base.css</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyCSS, 'css')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#c6b89e]/50 hover:text-black hover:bg-[#c6b89e] border border-transparent hover:border-[#c6b89e] hover:shadow-[0_0_15px_rgba(198,184,158,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedCSS ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedCSS ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#c6b89e]/80 leading-relaxed">
+                  <code>{shopifyCSS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Schema JSON Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#ff4a00] uppercase">settings_schema.json</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifySchemaJSON, 'schema')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#ff4a00]/50 hover:text-black hover:bg-[#ff4a00] border border-transparent hover:border-[#ff4a00] hover:shadow-[0_0_15px_rgba(255,74,0,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedSchema ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedSchema ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#ff4a00]/80 leading-relaxed">
+                  <code>{shopifySchemaJSON}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Data JSON Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-white/70 uppercase">settings_data.json</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyDataJSON, 'data')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-white/50 hover:text-black hover:bg-white border border-transparent hover:border-white hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedData ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedData ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-white/60 leading-relaxed">
+                  <code>{shopifyDataJSON}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Custom Cursor JS Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-green-400 uppercase">Cursor JS</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyCursorJS, 'cursor')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-green-400/50 hover:text-black hover:bg-green-400 border border-transparent hover:border-green-400 hover:shadow-[0_0_15px_rgba(74,222,128,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedCursor ? <Check className="w-3 h-3 text-white mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedCursor ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-green-400/80 leading-relaxed">
+                  <code>{shopifyCursorJS}</code>
+                </pre>
+              </div>
+            </div>
+
+            {/* Scramble Text Module */}
+            <div className="bg-[#050505] flex flex-col h-[400px] overflow-hidden relative group">
+              <div className="p-4 border-b border-[#c6b89e]/10 flex justify-between items-center bg-[#0a0a0a]">
+                <span className="font-mono text-[10px] tracking-[4px] text-[#ff4a00] uppercase">Scramble Effect JS</span>
+                <button 
+                  onClick={() => copyToClipboard(shopifyScrambleJS, 'scramble')}
+                  className="flex items-center gap-2 font-mono text-[9px] tracking-[2px] text-[#ff4a00]/50 hover:text-black hover:bg-[#ff4a00] border border-transparent hover:border-[#ff4a00] hover:shadow-[0_0_15px_rgba(255,74,0,0.4)] transition-all duration-300 cursor-pointer px-3 py-1.5 rounded-sm active:scale-95"
+                >
+                  {copiedScramble ? <Check className="w-3 h-3 text-green-400 mix-blend-difference" /> : <Copy className="w-3 h-3" />}
+                  {copiedScramble ? 'COPIED' : 'COPY'}
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <pre className="font-mono text-[11px] text-[#ff4a00]/80 leading-relaxed">
+                  <code>{shopifyScrambleJS}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </motion.div>
+    </motion.div>
+  );
+}
