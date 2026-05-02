@@ -13,6 +13,8 @@ import { KineticText } from './components/KineticText';
 import { AcquisitionGrid } from './components/AcquisitionGrid';
 import { GlitchText } from './components/GlitchText';
 import { ShopifyExport } from './components/ShopifyExport';
+import { CustomizationProvider, useCustomization } from './lib/customizationStore';
+import { AdminConsole } from './components/AdminConsole';
 
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
