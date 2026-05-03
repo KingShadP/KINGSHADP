@@ -52,7 +52,7 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="absolute inset-0 z-40 bg-[#020202]/90 backdrop-blur-2xl flex flex-col pt-32 px-12 md:px-24 overflow-y-auto custom-scrollbar mix-blend-screen"
+      className="absolute inset-0 z-40 bg-[#020202]/90 backdrop-blur-2xl flex flex-col pt-24 md:pt-32 px-6 md:px-24 overflow-y-auto custom-scrollbar mix-blend-screen"
     >
       {/* Decorative Matrix Background */}
       <div className="absolute inset-0 bg-[#050505] -z-10 mix-blend-multiply opacity-80" />
@@ -60,36 +60,36 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
       <div className="max-w-[1800px] w-full mx-auto relative h-full">
         
         {/* Header anti-design */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8 border-b border-[#c6b89e]/20 pb-8 relative">
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end mb-12 md:mb-16 gap-8 border-b border-[#c6b89e]/20 pb-8 relative">
           <div className="absolute top-0 right-0 w-32 h-[1px] bg-[#c6b89e]" />
           
-          <div>
-            <div className="flex items-center gap-6 mb-8">
+          <div className="w-full">
+            <div className="flex flex-wrap items-center gap-4 md:gap-6 mb-6 md:mb-8">
               <button 
                 onClick={onClose} 
                 aria-label="Return and close grid"
-                className="px-4 py-2 border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] transition-all duration-300 font-mono text-[10px] tracking-[4px] uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-1 focus:ring-offset-black"
+                className="px-4 py-3 min-h-[44px] min-w-[44px] border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] transition-all duration-300 font-mono text-[9px] md:text-[10px] tracking-[3px] md:tracking-[4px] uppercase cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-1 focus:ring-offset-black"
                >
                 &lt; Return
               </button>
-              <div className="inline-flex items-center gap-4 border border-[#c6b89e] px-4 py-1 opacity-80">
-                <ShieldAlert className="w-4 h-4 text-[#c6b89e]" />
-                <span className="font-mono text-[10px] tracking-[6px] uppercase text-[#c6b89e]"><ScrambleText text="BLACK MARKET" /></span>
+              <div className="inline-flex items-center gap-3 md:gap-4 border border-[#c6b89e] px-3 md:px-4 py-1.5 md:py-1 opacity-80">
+                <ShieldAlert className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#c6b89e]" />
+                <span className="font-mono text-[8px] md:text-[10px] tracking-[4px] md:tracking-[6px] uppercase text-[#c6b89e]"><ScrambleText text="BLACK MARKET" /></span>
               </div>
             </div>
             
-            <h2 className="text-5xl md:text-8xl font-serif text-white tracking-tighter uppercase leading-none">
+            <h2 className="text-4xl md:text-8xl font-serif text-white tracking-tighter uppercase leading-none">
               <KineticText text='"ACQUISITION"' />
               <br />
               <span className="italic opacity-50 text-[#c6b89e]">SYNDICATE</span>
             </h2>
           </div>
 
-          <div className="text-right flex flex-col items-end gap-2">
-            <span className="font-mono text-[10px] tracking-[5px] uppercase text-[#c6b89e]/50">
+          <div className="text-left xl:text-right flex flex-col items-start xl:items-end gap-2 w-full">
+            <span className="font-mono text-[8px] md:text-[10px] tracking-[3px] md:tracking-[5px] uppercase text-[#c6b89e]/50">
               [ AUTHORIZED CLEARANCE: TIER 0 ]
             </span>
-            <span className="font-mono text-[14px] uppercase text-white/50 tracking-widest">
+            <span className="font-mono text-[10px] md:text-[14px] uppercase text-white/50 tracking-[3px] md:tracking-widest">
               VOL. 4 / LISBON / GENEVA
             </span>
           </div>
@@ -179,7 +179,7 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
               animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -40, scale: 0.98, filter: "blur(10px)" }}
               transition={{ duration: 1, ease: [0.19, 1, 0.22, 1], delay: 0.1 }}
-              className="bg-[#020202] border border-[#c6b89e]/20 w-full max-w-[1400px] h-full md:h-[85vh] overflow-hidden flex flex-col md:flex-row relative shadow-[0_0_100px_rgba(0,0,0,1)] ring-1 ring-white/5"
+              className="bg-[#020202] border border-[#c6b89e]/20 w-full max-w-[1400px] h-full md:h-[85vh] overflow-y-auto md:overflow-hidden flex flex-col md:flex-row relative shadow-[0_0_100px_rgba(0,0,0,1)] ring-1 ring-white/5"
             >
               {/* Modal CRT line */}
               <motion.div 

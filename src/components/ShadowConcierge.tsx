@@ -12,15 +12,15 @@ export function ShadowConcierge() {
 
   return (
     <>
-      <div className="fixed bottom-12 right-12 z-[100] pointer-events-auto flex flex-col items-end gap-6">
+      <div className="fixed bottom-6 right-6 md:bottom-12 md:right-12 z-[100] pointer-events-auto flex flex-col items-end gap-6 w-auto max-w-[calc(100vw-3rem)]">
         <AnimatePresence>
           {isOpen && (
              <motion.aside 
-               initial={{ opacity: 0, x: 100, scale: 0.95, filter: "brightness(2) blur(10px)" }}
-               animate={{ opacity: 1, x: 0, scale: 1, filter: "brightness(1) blur(0px)" }}
-               exit={{ opacity: 0, x: 100, scale: 0.95, filter: "brightness(2) blur(10px)" }}
+               initial={{ opacity: 0, y: 100, scale: 0.95, filter: "brightness(2) blur(10px)" }}
+               animate={{ opacity: 1, y: 0, scale: 1, filter: "brightness(1) blur(0px)" }}
+               exit={{ opacity: 0, y: 100, scale: 0.95, filter: "brightness(2) blur(10px)" }}
                transition={{ type: "spring", stiffness: 200, damping: 25, mass: 0.8 }}
-               className="bg-[#020202]/95 backdrop-blur-3xl border border-[#c6b89e]/30 flex flex-col relative overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(198,184,158,0.05)] w-[460px] h-[640px]"
+               className="bg-[#020202]/95 backdrop-blur-3xl border border-[#c6b89e]/30 flex flex-col relative overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(198,184,158,0.05)] w-[90vw] md:w-[460px] h-[70vh] md:h-[640px]"
              >
                {/* Internal Grid Lines */}
                <div className="absolute inset-0 border-[0.5px] border-[#c6b89e]/[0.03] grid grid-cols-4 grid-rows-4 pointer-events-none mix-blend-screen z-0">

@@ -15,6 +15,10 @@ export function CustomCursor() {
   const outerSpringY = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
 
   useEffect(() => {
+    // Check if device is touch-capable
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (isTouch) return;
+
     const updateMousePosition = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
       springX.set(e.clientX);

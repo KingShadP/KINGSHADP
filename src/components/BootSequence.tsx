@@ -84,6 +84,17 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
           transition={{ repeat: Infinity, duration: 0.2, ease: "linear" }}
           className="w-8 h-8 bg-[#c6b89e] mt-10 shadow-[0_0_30px_#c6b89e]"
         />
+        {lines.length > 3 && (
+          <motion.button 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.4 }}
+            whileHover={{ opacity: 1 }}
+            onClick={onComplete}
+            className="absolute bottom-6 md:bottom-12 right-6 md:right-12 z-20 pointer-events-auto font-mono text-[9px] tracking-[6px] border border-[#c6b89e]/30 px-6 py-3 uppercase hover:bg-[#c6b89e] hover:text-black transition-all cursor-pointer"
+          >
+            [ BYPASS SEQUENCE ]
+          </motion.button>
+        )}
       </div>
       
       {/* Scanline & Glitch */}

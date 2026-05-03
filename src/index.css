@@ -23,6 +23,17 @@ body {
   overflow: hidden; /* Lock the viewport completely */
 }
 
+@media (max-width: 1024px) {
+  body {
+    cursor: auto;
+    overflow-y: auto;
+  }
+  
+  a, button, input, textarea, select {
+    cursor: auto !important;
+  }
+}
+
 a, button, input, textarea, select {
   cursor: none !important;
 }

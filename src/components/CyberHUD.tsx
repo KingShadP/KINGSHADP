@@ -30,23 +30,23 @@ export function CyberHUD() {
   return (
     <>
       {/* Corner crosshairs - Tactical Edition */}
-      <div className="fixed top-8 left-8 w-16 h-16 pointer-events-none z-0">
+      <div className="fixed top-8 left-8 w-16 h-16 pointer-events-none z-0 hidden md:block">
          <div className="absolute top-0 left-0 w-full h-[1px] bg-[#c6b89e] opacity-40 shadow-[0_0_8px_#c6b89e]" />
          <div className="absolute top-0 left-0 w-[1px] h-full bg-[#c6b89e] opacity-40 shadow-[0_0_8px_#c6b89e]" />
          <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#ff4a00] opacity-80" />
       </div>
-      <div className="fixed top-8 right-8 w-16 h-16 pointer-events-none z-0">
+      <div className="fixed top-8 right-8 w-16 h-16 pointer-events-none z-0 hidden md:block">
          <div className="absolute top-0 right-0 w-full h-[1px] bg-[#c6b89e] opacity-40" />
          <div className="absolute top-0 right-0 w-[1px] h-full bg-[#c6b89e] opacity-40" />
          <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#ff4a00] opacity-80" />
          <Target className="absolute top-6 right-6 w-4 h-4 text-[#c6b89e]/30 animate-spin-slow mix-blend-screen" />
       </div>
-      <div className="fixed bottom-8 left-8 w-16 h-16 pointer-events-none z-0">
+      <div className="fixed bottom-8 left-8 w-16 h-16 pointer-events-none z-0 hidden md:block">
          <div className="absolute bottom-0 left-0 w-full h-[1px] bg-[#c6b89e] opacity-40" />
          <div className="absolute bottom-0 left-0 w-[1px] h-full bg-[#c6b89e] opacity-40" />
          <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#ff4a00] opacity-80" />
       </div>
-      <div className="fixed bottom-8 right-8 w-16 h-16 pointer-events-none z-0">
+      <div className="fixed bottom-8 right-8 w-16 h-16 pointer-events-none z-0 hidden md:block">
          <div className="absolute bottom-0 right-0 w-full h-[1px] bg-[#c6b89e] opacity-40" />
          <div className="absolute bottom-0 right-0 w-[1px] h-full bg-[#c6b89e] opacity-40" />
          <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#ff4a00] opacity-80" />
@@ -57,19 +57,19 @@ export function CyberHUD() {
 
       {/* Target Tracker lines */}
       <motion.div 
-        className="fixed w-[1px] h-full bg-gradient-to-b from-transparent via-[#ff4a00]/20 to-transparent pointer-events-none z-0 top-0 mix-blend-screen"
+        className="fixed w-[1px] h-full bg-gradient-to-b from-transparent via-[#ff4a00]/20 to-transparent pointer-events-none z-0 top-0 mix-blend-screen hidden md:block"
         animate={{ x: mouse.x }}
         transition={{ type: "spring", stiffness: 100, damping: 30, mass: 0.5 }}
       />
       <motion.div 
-        className="fixed h-[1px] w-full bg-gradient-to-r from-transparent via-[#c6b89e]/10 to-transparent pointer-events-none z-0 left-0 mix-blend-screen"
+        className="fixed h-[1px] w-full bg-gradient-to-r from-transparent via-[#c6b89e]/10 to-transparent pointer-events-none z-0 left-0 mix-blend-screen hidden md:block"
         animate={{ y: mouse.y }}
         transition={{ type: "spring", stiffness: 100, damping: 30, mass: 0.5 }}
       />
       
       {/* Reticle following mouse */}
       <motion.div
-        className="fixed w-8 h-8 pointer-events-none z-50 mix-blend-screen"
+        className="fixed w-8 h-8 pointer-events-none z-50 mix-blend-screen hidden md:block"
         animate={{ x: mouse.x - 16, y: mouse.y - 16 }}
         transition={{ type: "spring", stiffness: 150, damping: 25, mass: 0.4 }}
       >
