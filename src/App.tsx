@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'motion/react';
-import { ArrowRight, Activity, Thermometer, Radio, Fingerprint } from 'lucide-react';
+import { ArrowRight, Activity, Thermometer, Radio, Fingerprint, Play, Pause, Rewind, FastForward } from 'lucide-react';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrambleText } from './components/ScrambleText';
 import { AudioPlayer } from './components/AudioPlayer';
@@ -11,6 +11,8 @@ import { CyberHUD } from './components/CyberHUD';
 import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
 import { GlitchText } from './components/GlitchText';
+import { LazyVideo } from './components/LazyVideo';
+import { globalAudio } from './lib/audio';
 
 const AcquisitionGrid = lazy(() => import('./components/AcquisitionGrid').then(module => ({ default: module.AcquisitionGrid })));
 const ShopifyExport = lazy(() => import('./components/ShopifyExport').then(module => ({ default: module.ShopifyExport })));
@@ -20,6 +22,33 @@ export default function App() {
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [activeView, setActiveView] = useState<'main' | 'assets' | 'shopify'>('main');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Global Audio State
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!globalAudio) return;
+    const updateState = () => setIsPlaying(!globalAudio.paused);
+    globalAudio.addEventListener('play', updateState);
+    globalAudio.addEventListener('pause', updateState);
+    updateState();
+    return () => {
+      globalAudio.removeEventListener('play', updateState);
+      globalAudio.removeEventListener('pause', updateState);
+    };
+  }, []);
+
+  const togglePlay = () => {
+    if (!globalAudio) return;
+    if (globalAudio.paused) globalAudio.play().catch(() => {});
+    else globalAudio.pause();
+  };
+
+  const handleSeek = (direction: 'forward' | 'backward') => {
+    if (!globalAudio) return;
+    const newTime = globalAudio.currentTime + (direction === 'forward' ? 10 : -10);
+    globalAudio.currentTime = Math.max(0, Math.min(newTime, globalAudio.duration || 0));
+  };
 
   // Performance: Only load heavy video assets after boot sequence and on fast connections
   const [useVideo, setUseVideo] = useState(true);
@@ -38,6 +67,14 @@ export default function App() {
   const basePoster = "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=2000&auto=format&fit=crop";
   const luxuryPoster = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2000&auto=format&fit=crop";
 
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    }
+  }, []);
+
   const mouseX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
   const mouseY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
   const smoothX = useSpring(mouseX, { stiffness: 40, damping: 25, mass: 0.5 });
@@ -49,13 +86,14 @@ export default function App() {
   const maskImage = useMotionTemplate`radial-gradient(1000px circle at ${smoothX}px ${smoothY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 40%)`;
 
   useEffect(() => {
+    if (isTouch) return;
     const handleMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
     };
     window.addEventListener('mousemove', handleMove);
     return () => window.removeEventListener('mousemove', handleMove);
-  }, [mouseX, mouseY]);
+  }, [mouseX, mouseY, isTouch]);
 
   return (
     <>
@@ -65,7 +103,7 @@ export default function App() {
         {isBooting && <BootSequence onComplete={() => setIsBooting(false)} />}
       </AnimatePresence>
 
-      <div className="flex flex-col md:flex-row h-screen bg-[#000000] overflow-hidden relative selection:bg-[#c6b89e]/30 font-sans text-white">
+      <div className="flex flex-col md:flex-row h-[100dvh] bg-[#000000] overflow-hidden relative selection:bg-[#c6b89e]/30 font-sans text-white">
         
         {/* Core Atmospheric Background */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-[#020202]">
@@ -86,35 +124,27 @@ export default function App() {
 
           {/* Base Cinematic Image - Grayscale -> Changed to Ultra-Luxury Mountain Resort */}
           {videoSrc && (
-            <motion.video 
+            <LazyVideo 
               initial={{ scale: 1.3, opacity: 0 }}
-              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.25 }}
+              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.15 }}
               transition={{ duration: 8, ease: "easeOut" }}
               src={videoSrc}
               poster={basePoster}
-              autoPlay
-              loop
-              muted
-              playsInline
               onLoadedData={() => setVideoLoaded(true)}
-              className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-screen saturate-0 transition-opacity duration-1000"
+              className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-overlay opacity-30 transition-opacity duration-1000"
             />
           )}
 
           {/* Lens Reveal Image - High Contrast Gold -> Changed to Luxury Asset Video */}
           {videoSrc && (
-            <motion.video
+            <LazyVideo
               initial={{ scale: 1.3, opacity: 0 }}
-              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.6 }}
+              animate={{ scale: isBooting ? 1.3 : 1.05, opacity: isBooting ? 0 : 0.35 }}
               transition={{ duration: 8, ease: "easeOut" }}
               style={{ WebkitMaskImage: maskImage, maskImage }}
               src={videoSrc}
               poster={luxuryPoster}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover mix-blend-plus-lighter sepia-[0.8] saturate-[3] hue-rotate-[-10deg] contrast-[1.5] transition-opacity duration-1000"
+              className="absolute inset-0 w-full h-full object-cover mix-blend-screen sepia-[0.3] brightness-[0.9] contrast-[1.2] transition-opacity duration-1000"
             />
           )}
 
@@ -164,16 +194,44 @@ export default function App() {
           </div>
           
           {/* Mobile Menu Toggle */}
-          <div className="md:hidden pointer-events-auto mt-2">
+          <div className="md:hidden pointer-events-auto mt-2 flex gap-4 items-center">
+            {/* Minimal Mobile Audio Controls */}
+            <div className="flex gap-2 items-center bg-black/40 backdrop-blur-md border border-[#c6b89e]/30 px-3 py-1.5 h-full">
+              <button onClick={togglePlay} className="text-[#c6b89e] focus:outline-none hover:text-white transition-colors" aria-label={isPlaying ? "Pause" : "Play"}>
+                {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+              </button>
+              <div className="flex gap-1">
+                <button onClick={() => handleSeek('backward')} className="text-[#c6b89e]/60 hover:text-white" aria-label="Rewind">
+                   <Rewind className="w-3 h-3" />
+                </button>
+                <button onClick={() => handleSeek('forward')} className="text-[#c6b89e]/60 hover:text-white" aria-label="Forward">
+                   <FastForward className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+            
             <button 
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-[#c6b89e] p-2 border border-[#c6b89e]/30 uppercase font-mono text-[10px] tracking-[4px] bg-black/40 backdrop-blur-md"
+              className="text-[#c6b89e] p-2 h-full border border-[#c6b89e]/30 uppercase font-mono text-[10px] tracking-[4px] bg-black/40 backdrop-blur-md flex items-center justify-center"
             >
               {isMobileMenuOpen ? '[ CLOSE ]' : '[ MENU ]'}
             </button>
           </div>
           
-          <nav className="hidden md:flex gap-16 text-[9px] uppercase tracking-[6px] font-mono opacity-60 pointer-events-auto mt-2">
+          <nav className="hidden md:flex gap-12 text-[9px] uppercase tracking-[6px] font-mono opacity-60 pointer-events-auto mt-2 items-center">
+            {/* Global Playback Controls */}
+            <div className="flex items-center gap-3 pr-8 border-r border-[#c6b89e]/20 mr-4 h-6">
+              <button onClick={() => handleSeek('backward')} className="hover:text-[#c6b89e] transition-colors focus:outline-none" aria-label="Rewind">
+                <Rewind className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={togglePlay} className="hover:text-[#c6b89e] transition-colors focus:outline-none text-[#c6b89e]" aria-label={isPlaying ? "Pause" : "Play"}>
+                {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+              </button>
+              <button onClick={() => handleSeek('forward')} className="hover:text-[#c6b89e] transition-colors focus:outline-none" aria-label="Forward">
+                <FastForward className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            
             {[
               { id: 'DOSSIER', action: () => setActiveView('main') },
               { id: 'ASSETS', action: () => setActiveView('assets') },
@@ -231,16 +289,16 @@ export default function App() {
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
               transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
-              className="flex-1 relative z-10 w-full h-full flex flex-col justify-center px-6 md:px-24 pointer-events-none overflow-y-auto md:overflow-visible py-32 md:py-0 select-none custom-scrollbar" style={{ perspective: "1500px" }}
+              className="flex-1 relative z-10 w-full h-full flex flex-col justify-center px-6 md:px-24 overflow-y-auto md:overflow-visible py-32 md:py-0 select-none custom-scrollbar" style={isTouch ? undefined : { perspective: "1500px" }}
             >
               
               <motion.div 
-                style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-                className="flex flex-col xl:flex-row items-center justify-between w-full gap-20 pointer-events-auto max-w-[1800px] mt-24 mx-auto"
+                style={isTouch ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+                className="flex flex-col xl:flex-row items-center justify-between w-full gap-20 max-w-[1800px] mt-24 mx-auto"
               >
                 
                 {/* The primary focal point - ultra premium typography */}
-                <div className="flex-1 relative w-full max-w-5xl" style={{ transform: "translateZ(60px)" }}>
+                <div className="flex-1 relative w-full max-w-5xl" style={isTouch ? undefined : { transform: "translateZ(60px)" }}>
                   <motion.div
                     initial={{ opacity: 0, x: -60 }}
                     animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? -60 : 0 }}
@@ -257,7 +315,7 @@ export default function App() {
                     <motion.h2 
                       whileHover={{ scale: 1.01, originX: 0 }}
                       className="font-serif text-4xl sm:text-5xl md:text-8xl xl:text-[140px] font-normal leading-[0.85] tracking-tighter text-white mb-6 md:mb-10 drop-shadow-2xl mix-blend-screen overflow-hidden flex flex-col group cursor-pointer relative" 
-                      style={{ transform: "translateZ(40px)" }}
+                      style={isTouch ? undefined : { transform: "translateZ(40px)" }}
                     >
                       
                       {/* OFF-WHITE identity tag */}
@@ -278,7 +336,7 @@ export default function App() {
                       )}
                     </motion.h2>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-[1.5fr_auto] gap-8 md:gap-16 border-t border-[#c6b89e]/30 pt-8 md:pt-12 mt-12 md:mt-16 max-w-4xl relative" style={{ transform: "translateZ(20px)" }}>
+                    <div className="grid grid-cols-1 md:grid-cols-[1.5fr_auto] gap-8 md:gap-16 border-t border-[#c6b89e]/30 pt-8 md:pt-12 mt-12 md:mt-16 max-w-4xl relative" style={isTouch ? undefined : { transform: "translateZ(20px)" }}>
                       <div className="absolute top-0 left-0 w-24 h-[1px] bg-[#c6b89e] shadow-[0_0_15px_rgba(198,184,158,0.8)]" />
                       
                       <p className="text-sm md:text-[17px] text-white/50 font-light leading-relaxed md:leading-[2] font-sans text-justify mix-blend-screen">

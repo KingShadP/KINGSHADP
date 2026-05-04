@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring } from 'motion/react';
 import { cn } from '../lib/utils';
 
 export function CustomCursor() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
+  
+  const coordsRef = useRef<HTMLDivElement>(null);
 
   // Fast springs for tracking to remove drag
   const springX = useSpring(0, { stiffness: 1500, damping: 30, mass: 0.05 });
@@ -14,13 +15,27 @@ export function CustomCursor() {
   const outerSpringX = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
   const outerSpringY = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
 
+  const [isTouch, setIsTouch] = useState(false);
+
   useEffect(() => {
-    // Check if device is touch-capable
-    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    if (!isTouch) {
+      const unsubscribe = outerSpringX.on('change', (latestX) => {
+        if (coordsRef.current) {
+          coordsRef.current.textContent = `[${Math.round(latestX)} x ${Math.round(outerSpringY.get())}]`;
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [outerSpringX, outerSpringY, isTouch]);
+
+  useEffect(() => {
     if (isTouch) return;
 
     const updateMousePosition = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
       springX.set(e.clientX);
       springY.set(e.clientY);
       outerSpringX.set(e.clientX);
@@ -57,7 +72,9 @@ export function CustomCursor() {
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, []);
+  }, [isTouch]);
+
+  if (isTouch) return null;
 
   return (
     <div className="pointer-events-none z-[9999999]">
@@ -115,7 +132,7 @@ export function CustomCursor() {
       >
         <div className="flex items-center gap-2">
           <span className="w-1 h-1 bg-[#ff4a00] animate-pulse rounded-full shadow-[0_0_8px_#ff4a00]" />
-          [{mousePosition.x} x {mousePosition.y}]
+          <div ref={coordsRef}>[0 x 0]</div>
         </div>
       </motion.div>
     </div>

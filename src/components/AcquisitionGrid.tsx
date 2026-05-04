@@ -57,7 +57,7 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
       {/* Decorative Matrix Background */}
       <div className="absolute inset-0 bg-[#050505] -z-10 mix-blend-multiply opacity-80" />
 
-      <div className="max-w-[1800px] w-full mx-auto relative h-full">
+      <div className="max-w-[1800px] w-full mx-auto relative min-h-full">
         
         {/* Header anti-design */}
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end mb-12 md:mb-16 gap-8 border-b border-[#c6b89e]/20 pb-8 relative">

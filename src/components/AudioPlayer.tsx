@@ -12,25 +12,50 @@ export function AudioPlayer() {
   useEffect(() => {
     if (!globalAudio) return;
 
+    let animationFrameId: number;
+
     const updateState = () => {
       setIsPlaying(!globalAudio.paused);
-      if (globalAudio.duration) {
-         // keep track of real time in seconds for display
-         setProgress(globalAudio.currentTime);
-      }
     };
 
-    globalAudio.addEventListener('play', updateState);
-    globalAudio.addEventListener('pause', updateState);
-    globalAudio.addEventListener('timeupdate', updateState);
+    const updateProgress = () => {
+      if (globalAudio && !globalAudio.paused && globalAudio.duration) {
+        setProgress(globalAudio.currentTime);
+      }
+      animationFrameId = requestAnimationFrame(updateProgress);
+    };
+
+    const onPlay = () => {
+      updateState();
+      updateProgress();
+    };
+    
+    const onPause = () => {
+      updateState();
+      cancelAnimationFrame(animationFrameId);
+    };
+    
+    const onSeeked = () => {
+      if (globalAudio) setProgress(globalAudio.currentTime);
+    };
+
+    globalAudio.addEventListener('play', onPlay);
+    globalAudio.addEventListener('pause', onPause);
+    globalAudio.addEventListener('seeked', onSeeked);
 
     // Initial state
     updateState();
+    if (globalAudio && !globalAudio.paused) {
+      updateProgress();
+    } else if (globalAudio) {
+      setProgress(globalAudio.currentTime);
+    }
 
     return () => {
-      globalAudio.removeEventListener('play', updateState);
-      globalAudio.removeEventListener('pause', updateState);
-      globalAudio.removeEventListener('timeupdate', updateState);
+      globalAudio.removeEventListener('play', onPlay);
+      globalAudio.removeEventListener('pause', onPause);
+      globalAudio.removeEventListener('seeked', onSeeked);
+      cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
