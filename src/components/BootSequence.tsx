@@ -30,7 +30,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
       "DECRYPTING ASSET VAULT...",
       "SYNCING ENVIRONMENTAL TELEMETRY...",
       "OVERRIDING AUDIO VISUAL LIMITERS...",
-      "PROTOCOL AUTHORIZED. WELCOME, PRINCIPAL."
+      "PROTOCOL AUTHORIZED. WELCOME, TO KINGSHADP ."
     ];
     
     let delay = 100;

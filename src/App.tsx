@@ -12,6 +12,7 @@ import { MagneticButton } from './components/MagneticButton';
 import { KineticText } from './components/KineticText';
 import { GlitchText } from './components/GlitchText';
 import { LazyVideo } from './components/LazyVideo';
+import { InteractiveGlobe } from './components/InteractiveGlobe';
 import { globalAudio } from './lib/audio';
 
 const AcquisitionGrid = lazy(() => import('./components/AcquisitionGrid').then(module => ({ default: module.AcquisitionGrid })));
@@ -233,9 +234,9 @@ export default function App() {
             </div>
             
             {[
-              { id: 'DOSSIER', action: () => setActiveView('main') },
-              { id: 'ASSETS', action: () => setActiveView('assets') },
-              { id: 'THEME EXPORT', action: () => setActiveView('shopify') }
+              { id: 'DOSSIER', hoverText: 'PROFILE', action: () => setActiveView('main') },
+              { id: 'ASSETS', hoverText: 'GALLERY', action: () => setActiveView('assets') },
+              { id: 'THEME EXPORT', hoverText: 'STORE', action: () => setActiveView('shopify') }
             ].map((item, index) => (
               <motion.button 
                 key={item.id} 
@@ -246,7 +247,7 @@ export default function App() {
                 className="hover:text-[#c6b89e] transition-colors hover:opacity-100 pb-2 relative group flex flex-col items-end cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
               >
                 <span className="text-[7px] opacity-30 absolute -top-4 -right-2">0{index + 1}</span>
-                <ScrambleText text={item.id} delay={2500} duration={1000} triggerOnHover />
+                <ScrambleText text={item.id} hoverText={item.hoverText} delay={2500} duration={800} triggerOnHover />
                 <span className="absolute bottom-0 right-0 w-0 h-[1px] bg-[#c6b89e] transition-all duration-500 group-hover:w-full" />
               </motion.button>
             ))}
@@ -263,16 +264,16 @@ export default function App() {
               className="absolute top-24 left-0 right-0 bg-black/90 backdrop-blur-2xl z-[60] border-b border-[#c6b89e]/20 p-8 flex flex-col gap-6 md:hidden"
             >
               {[
-                { id: 'DOSSIER', action: () => { setActiveView('main'); setIsMobileMenuOpen(false); } },
-                { id: 'ASSETS', action: () => { setActiveView('assets'); setIsMobileMenuOpen(false); } },
-                { id: 'THEME EXPORT', action: () => { setActiveView('shopify'); setIsMobileMenuOpen(false); } }
+                { id: 'DOSSIER', hoverText: 'PROFILE', action: () => { setActiveView('main'); setIsMobileMenuOpen(false); } },
+                { id: 'ASSETS', hoverText: 'GALLERY', action: () => { setActiveView('assets'); setIsMobileMenuOpen(false); } },
+                { id: 'THEME EXPORT', hoverText: 'STORE', action: () => { setActiveView('shopify'); setIsMobileMenuOpen(false); } }
               ].map((item, index) => (
                 <button 
                   key={item.id}
                   onClick={item.action}
-                  className="text-left font-mono text-[10px] tracking-[6px] text-white/60 hover:text-[#c6b89e] transition-colors py-4 border-b border-[#c6b89e]/10 flex justify-between items-center"
+                  className="text-left font-mono text-[10px] tracking-[6px] text-white/60 hover:text-[#c6b89e] transition-colors py-4 border-b border-[#c6b89e]/10 flex justify-between items-center group relative"
                 >
-                  <span>{item.id}</span>
+                  <ScrambleText text={item.id} hoverText={item.hoverText} triggerOnHover duration={500} />
                   <span className="text-[8px] opacity-30">0{index + 1}</span>
                 </button>
               ))}
@@ -352,7 +353,7 @@ export default function App() {
                             whileTap={{ scale: 0.97 }}
                             className="flex items-center justify-between gap-6 md:gap-12 px-6 md:px-10 py-4 md:py-6 bg-transparent border border-[#c6b89e] text-[#c6b89e] font-mono text-[9px] md:text-[10px] tracking-[4px] md:tracking-[6px] uppercase hover:bg-[#c6b89e] hover:text-black hover:shadow-[0_0_30px_rgba(198,184,158,0.3)] transition-all duration-500 relative overflow-hidden group w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
                           >
-                            <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" delay={3000} duration={800} /></span>
+                            <span className="relative z-10 font-bold pt-0.5"><ScrambleText text="INITIATE DEPLOY" hoverText="CONTACT" delay={3000} duration={800} triggerOnHover /></span>
                             <ArrowRight className="w-4 h-4 md:w-5 md:h-5 relative z-10 group-hover:translate-x-4 transition-transform duration-500" />
                           </motion.button>
                         </MagneticButton>
@@ -413,6 +414,20 @@ export default function App() {
                         <div className="text-[9px] uppercase tracking-[5px] text-[#c6b89e]/80 font-mono mb-2 relative z-10">Neural Filter</div>
                         <div className="text-[13px] text-white/50 font-sans font-light relative z-10">Acoustic Void</div>
                      </motion.div>
+                   </motion.div>
+
+                   {/* Globe Module */}
+                   <motion.div 
+                     initial={{ opacity: 0, x: 60 }}
+                     animate={{ opacity: isBooting ? 0 : 1, x: isBooting ? 60 : 0 }}
+                     transition={{ duration: 1.5, delay: 1.4 }}
+                     className="bg-black/60 backdrop-blur-3xl border border-[#c6b89e]/20 relative overflow-hidden shadow-2xl h-[400px] mb-32"
+                   >
+                     <div className="absolute top-6 left-6 z-10 flex items-center gap-4 pointer-events-none">
+                       <span className="w-2 h-2 bg-[#ff4a00] animate-pulse shadow-[0_0_10px_#ff4a00]" />
+                       <span className="text-[9px] uppercase tracking-[5px] text-[#c6b89e] font-mono">Global Routing</span>
+                     </div>
+                     <InteractiveGlobe />
                    </motion.div>
                 </div>
               </motion.div>
