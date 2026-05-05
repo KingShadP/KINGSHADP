@@ -12,7 +12,7 @@ const arcsData = [...Array(N).keys()].map(() => ({
 }));
 
 export function InteractiveGlobe() {
-  const globeEl = useRef();
+  const globeEl = useRef<any>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
