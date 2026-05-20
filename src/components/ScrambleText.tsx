@@ -8,14 +8,18 @@ interface ScrambleTextProps {
   delay?: number;
   duration?: number;
   triggerOnHover?: boolean;
+  hoverText?: string;
 }
 
-export function ScrambleText({ text, className, delay = 0, duration = 1500, triggerOnHover = false }: ScrambleTextProps) {
+export function ScrambleText({ text, className, delay = 0, duration = 1500, triggerOnHover = false, hoverText }: ScrambleTextProps) {
   const [displayText, setDisplayText] = useState('');
   const [isAnimating, setIsAnimating] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
   const triggerCount = useRef(0);
 
-  const startAnimation = (currentDelay: number) => {
+  const currentTargetText = isHovered && hoverText ? hoverText : text;
+
+  const startAnimation = (currentDelay: number, targetText: string) => {
     let startTime: number;
     let animationFrame: number;
     let hasStarted = false;
@@ -24,7 +28,7 @@ export function ScrambleText({ text, className, delay = 0, duration = 1500, trig
     setIsAnimating(true);
 
     const animate = (timestamp: number) => {
-      if (triggerCount.current !== currentTrigger) return; // Cancel if new trigger happened
+      if (triggerCount.current !== currentTrigger) return;
 
       if (!startTime) startTime = timestamp;
       const elapsed = timestamp - startTime;
@@ -36,19 +40,19 @@ export function ScrambleText({ text, className, delay = 0, duration = 1500, trig
 
       if (!hasStarted) {
         hasStarted = true;
-        startTime = timestamp; // Reset start time for duration correlation
+        startTime = timestamp;
       }
 
       const activeElapsed = timestamp - startTime;
       const progress = Math.min(activeElapsed / duration, 1);
       
-      const revealIndex = Math.floor(progress * text.length);
+      const revealIndex = Math.floor(progress * targetText.length);
 
       let scrambled = '';
-      for (let i = 0; i < text.length; i++) {
+      for (let i = 0; i < targetText.length; i++) {
         if (i < revealIndex) {
-          scrambled += text[i];
-        } else if (text[i] === ' ') {
+          scrambled += targetText[i];
+        } else if (targetText[i] === ' ') {
           scrambled += ' ';
         } else {
           scrambled += CHARS[Math.floor(Math.random() * CHARS.length)];
@@ -60,7 +64,7 @@ export function ScrambleText({ text, className, delay = 0, duration = 1500, trig
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
       } else {
-        setDisplayText(text);
+        setDisplayText(targetText);
         setIsAnimating(false);
       }
     };
@@ -70,19 +74,35 @@ export function ScrambleText({ text, className, delay = 0, duration = 1500, trig
   };
 
   useEffect(() => {
-    const cancel = startAnimation(delay);
+    const cancel = startAnimation(delay, text);
     return cancel;
-  }, [text, delay, duration]);
+  }, [text, delay, duration]); // Intentionally omitting hoverText to only run on mount and text prop change
+
+  useEffect(() => {
+    // Only run this effect on hover changes
+    if (triggerCount.current > 0) { // skip first render if handled by above
+        startAnimation(0, currentTargetText);
+    }
+  }, [isHovered, hoverText]);
 
   const handleMouseEnter = () => {
-    if (triggerOnHover && !isAnimating) {
-      startAnimation(0);
+    if (hoverText) {
+       setIsHovered(true);
+    } else if (triggerOnHover && !isAnimating) {
+       startAnimation(0, text);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverText) {
+      setIsHovered(false);
     }
   };
 
   return (
-    <span className={className} onMouseEnter={handleMouseEnter}>
+    <span className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
       {displayText}
     </span>
   );
 }
+

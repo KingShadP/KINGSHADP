@@ -1,24 +1,37 @@
-import { useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useSpring } from 'motion/react';
 import { cn } from '../lib/utils';
 
 export function CustomCursor() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
-
-  // Fast springs for tracking to remove drag
-  const springX = useSpring(0, { stiffness: 1500, damping: 30, mass: 0.05 });
-  const springY = useSpring(0, { stiffness: 1500, damping: 30, mass: 0.05 });
   
+  const coordsRef = useRef<HTMLDivElement>(null);
+
   const outerSpringX = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
   const outerSpringY = useSpring(0, { stiffness: 1000, damping: 30, mass: 0.1 });
 
+  const [isTouch, setIsTouch] = useState(false);
+
   useEffect(() => {
+    setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    if (!isTouch) {
+      const unsubscribe = outerSpringX.on('change', (latestX) => {
+        if (coordsRef.current) {
+          coordsRef.current.textContent = `X: ${Math.round(latestX)} Y: ${Math.round(outerSpringY.get())}`;
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [outerSpringX, outerSpringY, isTouch]);
+
+  useEffect(() => {
+    if (isTouch) return;
+
     const updateMousePosition = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-      springX.set(e.clientX);
-      springY.set(e.clientY);
       outerSpringX.set(e.clientX);
       outerSpringY.set(e.clientY);
     };
@@ -53,65 +66,42 @@ export function CustomCursor() {
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, []);
+  }, [isTouch]);
+
+  if (isTouch) return null;
 
   return (
     <div className="pointer-events-none z-[9999999]">
-      {/* Inner Core */}
+      {/* Horizontal Tracking Line */}
       <motion.div
-        className="fixed top-0 left-0 w-[4px] h-[4px] bg-[#ff4a00] rounded-sm pointer-events-none mix-blend-screen shadow-[0_0_15px_#ff4a00]"
-        style={{ x: springX, y: springY, translateX: '-50%', translateY: '-50%' }}
-        animate={{
-          scale: isClicking ? 0 : isHovering ? 0 : 1,
-        }}
-      />
-      
-      {/* Reality Distortion Lens */}
-      <motion.div
-        className={cn(
-          "fixed top-0 left-0 pointer-events-none mix-blend-difference rounded-full flex items-center justify-center border transition-all duration-300 z-[9999]",
-          isHovering ? "border-[#ff4a00]/80 bg-[#ff4a00]/20 shadow-[0_0_20px_rgba(255,74,0,0.4)]" : "border-[#c6b89e]/30 bg-transparent ring-1 ring-white/5"
-        )}
-        style={{ 
-          x: outerSpringX, 
-          y: outerSpringY, 
-          translateX: '-50%', 
-          translateY: '-50%',
-        }}
-        animate={{
-          width: isClicking ? 30 : isHovering ? 60 : 50,
-          height: isClicking ? 30 : isHovering ? 60 : 50,
-        }}
-        transition={{ type: "spring", stiffness: 1500, damping: 30, mass: 0.1 }}
+        className="fixed top-0 left-0 w-[100vw] h-[1px] pointer-events-none z-[9999]"
+        style={{ y: outerSpringY }}
       >
-         <div className={cn("w-[2px] h-[6px] absolute top-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
-         <div className={cn("w-[2px] h-[6px] absolute bottom-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
-         <div className={cn("w-[6px] h-[2px] absolute left-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
-         <div className={cn("w-[6px] h-[2px] absolute right-[-3px]", isHovering ? "bg-[#ff4a00]" : "bg-[#c6b89e]/80")} />
-         
-         {/* Minimalist target rings */}
-         <div className="absolute inset-0 border border-white/5 rounded-full scale-110" />
-         <div className="absolute inset-0 border border-white/5 rounded-full scale-[1.2]" />
+        <div className={cn(
+          "w-full h-full transition-colors duration-300",
+          isHovering ? "bg-black/40" : "bg-black/10"
+        )} />
+      </motion.div>
 
-         {isHovering && (
-           <motion.div 
-             className="absolute inset-[10%] rounded-full border-[2px] border-dashed border-[#ff4a00]/60"
-             animate={{ rotate: 360 }}
-             transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-           />
-         )}
+      {/* Vertical Tracking Line */}
+      <motion.div
+        className="fixed top-0 left-0 w-[1px] h-[100dvh] pointer-events-none z-[9999]"
+        style={{ x: outerSpringX }}
+      >
+        <div className={cn(
+          "w-full h-full transition-colors duration-300",
+          isHovering ? "bg-black/40" : "bg-black/10"
+        )} />
       </motion.div>
 
       {/* Coordinate Data */}
       <motion.div
-        className="fixed top-6 left-6 text-[#ff4a00]/80 font-mono text-[9px] uppercase tracking-[3px] pointer-events-none drop-shadow-md"
+        className="fixed top-8 left-6 font-mono text-[9px] uppercase tracking-[3px] pointer-events-none"
         style={{ x: outerSpringX, y: outerSpringY }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isHovering ? 0 : 1 }}
       >
-        <div className="flex items-center gap-2">
-          <span className="w-1 h-1 bg-[#ff4a00] animate-pulse rounded-full shadow-[0_0_8px_#ff4a00]" />
-          [{mousePosition.x} x {mousePosition.y}]
+        <div className="flex flex-col gap-1 text-black/40 mix-blend-multiply">
+          <div ref={coordsRef}>X: 0 Y: 0</div>
+          {isHovering && <div className="text-black/80 font-bold">TARGET LOCKED</div>}
         </div>
       </motion.div>
     </div>

@@ -1,97 +1,102 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-
-const HEX_CHARS = '0123456789ABCDEF';
+import { motion, AnimatePresence } from 'motion/react';
 
 export function BootSequence({ onComplete }: { onComplete: () => void }) {
-  const [lines, setLines] = useState<string[]>([]);
-  const [hexDump, setHexDump] = useState<string[]>([]);
-  
+  const [progress, setProgress] = useState(0);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+
   useEffect(() => {
-    // Background hex dumping
-    const hexInterval = setInterval(() => {
-      setHexDump(prev => {
-        const newLine = Array.from({ length: 32 }, () => 
-          Array.from({ length: 4 }, () => HEX_CHARS[Math.floor(Math.random() * 16)]).join('')
-        ).join(' ');
-        
-        const next = [...prev, newLine];
-        if (next.length > 50) next.shift(); // Keep last 50 lines
-        return next;
-      });
-    }, 30);
-
-    const sequence = [
-      "ESTABLISHING SECURE UPLINK...",
-      "BYPASSING PUBLIC ROUTING NODES...",
-      "INJECTING QUANTUM ENTANGLEMENT KEY...",
-      "AUTHENTICATING BIOMETRIC SIGNATURE...",
-      "IDENTITY VERIFIED: KINGSHADP [PINNACLE TIER]",
-      "DECRYPTING ASSET VAULT...",
-      "SYNCING ENVIRONMENTAL TELEMETRY...",
-      "OVERRIDING AUDIO VISUAL LIMITERS...",
-      "PROTOCOL AUTHORIZED. WELCOME, PRINCIPAL."
-    ];
+    let currentProgress = 0;
     
-    let delay = 100;
-    sequence.forEach((line, index) => {
-      setTimeout(() => {
-        setLines(prev => [...prev, line]);
-        if (index === sequence.length - 1) {
-          setTimeout(() => onComplete(), 1200);
-        }
-      }, delay);
-      delay += Math.random() * 150 + 150; 
-    });
+    const timeouts: NodeJS.Timeout[] = [];
+    
+    const incrementProgress = () => {
+      const remaining = 100 - currentProgress;
+      const increment = Math.max(1, Math.random() * (remaining / 3));
+      
+      currentProgress += increment;
+      if (currentProgress > 98) {
+        currentProgress = 100;
+        setProgress(100);
+        
+        const tFade = setTimeout(() => {
+          setIsFadingOut(true);
+        }, 500);
+        
+        const tComplete = setTimeout(() => {
+          onComplete();
+        }, 2000); 
+        
+        timeouts.push(tFade, tComplete);
+        return;
+      }
+      
+      setProgress(currentProgress);
+      const nextDelay = currentProgress < 30 ? 50 : 
+                        currentProgress < 70 ? 150 + Math.random() * 200 :
+                        300 + Math.random() * 500;
+      
+      const timeout = setTimeout(incrementProgress, nextDelay);
+      timeouts.push(timeout);
+    };
 
-    return () => clearInterval(hexInterval);
+    const initialDelay = setTimeout(incrementProgress, 500);
+    timeouts.push(initialDelay);
+
+    return () => {
+      timeouts.forEach(t => clearTimeout(t));
+    };
   }, [onComplete]);
 
   return (
-    <motion.div 
-      className="fixed inset-0 z-[99999] bg-[#020202] flex flex-col justify-center items-center text-[#c6b89e] font-mono text-[10px] tracking-[4px] uppercase pointer-events-none overflow-hidden"
-      exit={{ opacity: 0, scale: 1.15, filter: "blur(40px) brightness(3)" }}
-      transition={{ duration: 1.2, ease: [0.19, 1, 0.22, 1] }}
-    >
-      {/* Hex Dump Background */}
-      <div className="absolute inset-0 p-4 opacity-[0.04] text-[8px] leading-tight font-mono whitespace-pre text-[#ff4a00] overflow-hidden pointer-events-none mix-blend-screen text-justify">
-         {hexDump.map((hex, i) => (
-           <div key={i}>{hex}</div>
-         ))}
-      </div>
-
-      <div className="absolute inset-0 flex items-center justify-center opacity-20 mix-blend-screen scale-150">
-        <div className="w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] border border-[#c6b89e]/40 rounded-full animate-[spin_20s_linear_infinite]" />
-        <div className="absolute w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] border-[2px] border-dashed border-[#ff4a00]/60 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
-        <div className="absolute w-[40vw] h-[40vw] max-w-[400px] max-h-[400px] border-l-[4px] border-[#ff4a00] rounded-full animate-[spin_5s_linear_infinite] shadow-[0_0_20px_#ff4a00]" />
-      </div>
-      
-      <div className="space-y-4 w-full max-w-4xl px-12 relative z-10 mix-blend-screen">
-        {lines.map((line, i) => (
-          <motion.div 
-            key={i}
-            initial={{ opacity: 0, x: -40, filter: "blur(10px) drop-shadow(0 0 40px #c6b89e)" }}
-            animate={{ opacity: 1, x: 0, filter: "blur(0px) drop-shadow(0 0 0px #c6b89e)" }}
-            transition={{ type: "spring", damping: 20 }}
-            className="flex items-center gap-6 text-[11px]"
-          >
-            <span className="opacity-40">[{String(i + 1).padStart(2, '0')}]</span>
-            <span className="bg-[#c6b89e]/10 px-3 py-1 border-l-2 border-[#c6b89e] shadow-[0_0_15px_rgba(198,184,158,0.1)]">{line}</span>
-          </motion.div>
-        ))}
+    <AnimatePresence>
+      {!isFadingOut && (
         <motion.div 
-          animate={{ opacity: [0, 1, 0] }}
-          transition={{ repeat: Infinity, duration: 0.2, ease: "linear" }}
-          className="w-8 h-8 bg-[#c6b89e] mt-10 shadow-[0_0_30px_#c6b89e]"
-        />
-      </div>
-      
-      {/* Scanline & Glitch */}
-      <motion.div 
-        animate={{ top: ['-20%', '120%'] }}
-        transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
-        className="fixed left-0 right-0 h-[4px] bg-[#c6b89e]/40 blur-[3px] shadow-[0_0_50px_rgba(198,184,158,1)] pointer-events-none"
-      />
-    </motion.div>
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 1.05, filter: "blur(20px)" }}
+          transition={{ duration: 1.5, ease: [0.19, 1, 0.22, 1] }}
+          className="fixed inset-0 z-[99999] bg-[var(--color-ks-base)] flex flex-col justify-center items-center pointer-events-none"
+        >
+          {/* Logo */}
+          <motion.div
+            initial={{ opacity: 0, filter: "blur(10px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.5, delay: 0.2 }}
+            className="mb-12 flex flex-col items-center"
+          >
+            <h1 className="font-serif text-[var(--color-ks-text)] text-3xl md:text-5xl tracking-[15px] md:tracking-[25px] uppercase ml-[15px] md:ml-[25px] text-center mb-6 relative">
+              <span className="absolute -top-12 left-1/2 -translate-x-1/2 text-sm text-[var(--color-ks-accent-dark)] tracking-[10px] whitespace-nowrap">EXECUTIVE PROTOCOL</span>
+              KINGSHADP
+            </h1>
+            <motion.div 
+              className="font-sans text-[9px] tracking-[6px] text-[var(--color-ks-accent-dark)] uppercase"
+              animate={{ opacity: [0.4, 1, 0.4] }}
+              transition={{ repeat: Infinity, duration: 1 }}
+            >
+              {progress < 30 ? "ESTABLISHING SECURE CONNECTION..." : progress < 70 ? "VERIFYING EXECUTIVE CREDENTIALS..." : progress < 90 ? "GRANTING BOARDROOM ACCESS..." : "WELCOME."}
+            </motion.div>
+          </motion.div>
+
+          {/* Minimalist Progress Bar */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 1 }}
+            className="w-[180px] md:w-[240px] h-[1px] bg-black/10 overflow-hidden relative"
+          >
+            <motion.div 
+              className="h-full bg-black shadow-lg"
+              initial={{ width: "0%" }}
+              animate={{ width: `${progress}%` }}
+              transition={{ ease: "linear", duration: 0.2 }}
+            />
+          </motion.div>
+
+          {/* Cinematic subtle glow */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_0%,transparent_60%)] pointer-events-none" />
+          
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

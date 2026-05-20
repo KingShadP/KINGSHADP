@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import { motion, AnimatePresence } from 'motion/react';
-import { Send, Loader2, Minimize2, TerminalSquare, AlertTriangle } from 'lucide-react';
+import { Send, Loader2, Minimize2, TerminalSquare } from 'lucide-react';
 import { cn } from '../lib/utils';
 import ReactMarkdown from 'react-markdown';
 import { ScrambleText } from './ScrambleText';
@@ -75,17 +75,17 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#020202] relative overflow-hidden group">
+    <div className="flex flex-col h-full bg-white relative overflow-hidden group text-black">
       {/* Dynamic Background Noise */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-screen"
+      <div className="absolute inset-0 opacity-[0.02] pointer-events-none mix-blend-multiply"
            style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")' }} />
 
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-[#c6b89e]/10 bg-black/60 backdrop-blur-md relative z-20">
+      <div className="flex items-center justify-between p-6 border-b border-black/10 bg-white/60 backdrop-blur-md relative z-20">
          <div className="flex items-center gap-4">
-           <TerminalSquare className="w-5 h-5 text-[#c6b89e]" />
+           <TerminalSquare className="w-5 h-5 text-black" />
            <div>
-             <div className="font-mono text-[9px] uppercase tracking-[4px] font-bold text-[#c6b89e]">
+             <div className="font-mono text-[9px] uppercase tracking-[4px] font-bold text-black">
                <ScrambleText text="Executive Module" duration={800} />
              </div>
              <div className="font-mono text-[7px] uppercase tracking-[2px] opacity-40 mt-1">
@@ -94,13 +94,14 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
            </div>
          </div>
          {onClose && (
-            <button 
+            <motion.button 
               onClick={onClose}
               aria-label="Close AI Assistant"
-              className="p-2 hover:text-[#c6b89e] transition-colors text-white/30 cursor-pointer hover:bg-[#c6b89e]/10 border border-transparent hover:border-[#c6b89e]/30 focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black rounded-sm"
+              whileTap={{ scale: 0.9 }}
+              className="p-2 hover:text-black transition-colors text-black/40 cursor-pointer hover:bg-black/5 border border-transparent hover:border-black/10 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 focus:ring-offset-white rounded-sm"
             >
               <Minimize2 className="w-4 h-4" />
-            </button>
+            </motion.button>
          )}
       </div>
 
@@ -123,37 +124,40 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
               )}>
                  <div className={cn(
                    "w-1.5 h-1.5",
-                   msg.role === 'user' ? "bg-white/40" : "bg-[#c6b89e] shadow-[0_0_8px_#c6b89e]"
+                   msg.role === 'user' ? "bg-black/40" : "bg-black shadow-[0_0_8px_rgba(0,0,0,0.5)]"
                  )} />
                  <span className={cn(
                   "text-[9px] font-mono tracking-[3px] uppercase opacity-60 font-bold",
-                  msg.role === 'user' ? "text-right" : "text-left text-[#c6b89e]"
+                  msg.role === 'user' ? "text-right" : "text-left text-black"
                  )}>
                   {msg.role === 'user' ? 'Principal' : 'L-1 Concierge'}
                  </span>
               </div>
               
               <div className={cn(
-                "font-sans font-light leading-[1.8] text-[14px] tracking-wide p-4 relative",
+                "font-sans font-medium leading-[1.8] text-[14px] tracking-wide p-4 relative",
                 msg.role === 'user' 
-                  ? "text-white/90 bg-white/5 border border-white/10" 
-                  : "text-[#c6b89e] bg-[#c6b89e]/5 border border-[#c6b89e]/20 shadow-[0_0_15px_rgba(198,184,158,0.05)]"
+                  ? "text-black bg-black/5 border border-black/10" 
+                  : "text-white bg-black border border-black shadow-md"
               )}>
                 {/* Decorative corners */}
                 {msg.role === 'model' && (
                   <>
-                    <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-[#c6b89e]" />
-                    <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[#c6b89e]" />
+                    <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-white/50" />
+                    <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-white/50" />
                   </>
                 )}
 
-                <div className="markdown-body prose prose-invert prose-sm max-w-none prose-p:leading-relaxed prose-a:text-[#c6b89e]">
+                <div className={cn(
+                  "markdown-body prose prose-sm max-w-none prose-p:leading-relaxed",
+                  msg.role === 'model' ? "prose-invert prose-white" : "prose-black"
+                )}>
                   <ReactMarkdown>{msg.text}</ReactMarkdown>
                 </div>
 
                 {/* Blinking cursor effect for actively generating text */}
                 {msg.role === 'model' && isLoading && msg === messages[messages.length - 1] && (
-                  <span className="inline-block w-2.5 h-4 bg-[#c6b89e] ml-1 align-middle animate-pulse" />
+                  <span className="inline-block w-2.5 h-4 bg-white ml-1 align-middle animate-pulse" />
                 )}
               </div>
             </motion.div>
@@ -165,13 +169,13 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
               className="flex flex-col max-w-[85%] mr-auto"
             >
                <div className="flex items-center gap-3 mb-3">
-                 <div className="w-1.5 h-1.5 bg-[#c6b89e] shadow-[0_0_8px_#c6b89e] animate-ping" />
-                 <span className="text-[9px] font-mono tracking-[3px] uppercase opacity-60 font-bold text-left text-[#c6b89e]">
+                 <div className="w-1.5 h-1.5 bg-black shadow-[0_0_8px_rgba(0,0,0,0.5)] animate-ping" />
+                 <span className="text-[9px] font-mono tracking-[3px] uppercase opacity-60 font-bold text-left text-black">
                   L-1 Concierge
                  </span>
               </div>
-              <div className="py-2 flex items-center gap-4 text-[#c6b89e]/60 font-mono text-[10px] tracking-[2px] uppercase">
-                <Loader2 className="w-4 h-4 animate-spin text-[#c6b89e]" />
+              <div className="py-2 flex items-center gap-4 text-black/60 font-mono text-[10px] tracking-[2px] uppercase">
+                <Loader2 className="w-4 h-4 animate-spin text-black" />
                 Processing Directive...
               </div>
             </motion.div>
@@ -180,14 +184,14 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
       </div>
 
       {/* Input Area */}
-      <div className="p-6 border-t border-[#c6b89e]/10 bg-black/60 relative z-20 backdrop-blur-xl">
+      <div className="p-6 border-t border-black/10 bg-white/60 relative z-20 backdrop-blur-xl">
         <form 
           onSubmit={(e) => { e.preventDefault(); handleSend(); }}
           className="flex items-center gap-4 relative"
         >
           <div className="flex-1 relative group/input">
-            <div className="absolute inset-0 bg-[#c6b89e]/0 group-focus-within/input:bg-[#c6b89e]/5 transition-colors border border-white/10 group-focus-within/input:border-[#c6b89e]/50 pointer-events-none" />
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#c6b89e]/50 font-mono text-[14px]">
+            <div className="absolute inset-0 bg-black/0 group-focus-within/input:bg-black/5 transition-colors border border-black/10 group-focus-within/input:border-black pointer-events-none" />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-black/50 font-mono text-[14px]">
               &gt;
             </div>
             <input
@@ -196,18 +200,19 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
               onChange={(e) => setInput(e.target.value)}
               placeholder="State your directive..."
               aria-label="Ask the AI Assistant"
-              className="w-full bg-transparent border-none pl-10 pr-4 py-4 text-[14px] text-white focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black placeholder:text-white/20 font-sans font-light disabled:opacity-50"
+              className="w-full bg-transparent border-none pl-10 pr-4 py-4 text-[14px] text-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 focus:ring-offset-white placeholder:text-black/30 font-sans font-light disabled:opacity-50"
               disabled={isLoading}
             />
           </div>
-          <button 
+          <motion.button 
             type="submit"
             disabled={!input.trim() || isLoading}
             aria-label="Send message"
-            className="w-14 h-14 shrink-0 flex items-center justify-center bg-transparent border border-[#c6b89e]/30 text-[#c6b89e]/60 hover:text-black hover:bg-[#c6b89e] hover:shadow-[0_0_20px_rgba(198,184,158,0.4)] transition-all duration-300 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-[#c6b89e]/60 disabled:hover:shadow-none disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c6b89e] focus:ring-offset-2 focus:ring-offset-black"
+            whileTap={{ scale: 0.9 }}
+            className="w-14 h-14 shrink-0 flex items-center justify-center bg-transparent border border-black text-black hover:text-white hover:bg-black hover:shadow-lg transition-all duration-300 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-black disabled:hover:shadow-none disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 focus:ring-offset-white"
           >
             <Send className="w-5 h-5 -ml-1 mt-0.5" />
-          </button>
+          </motion.button>
         </form>
       </div>
     </div>
