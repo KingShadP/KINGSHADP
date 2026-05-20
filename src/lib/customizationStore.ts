@@ -148,9 +148,10 @@ export function CustomizationProvider({ children }: { children: ReactNode }) {
   const resetConfig = () => setConfigState(DEFAULT_CUSTOMIZATION_CONFIG);
 
   return (
-    <CustomizationContext.Provider value={{ config, setConfig, resetConfig }}>
-      {children}
-    </CustomizationContext.Provider>
+    <CustomizationContext.Provider value= {{ config, setConfig, resetConfig }
+}>
+  { children }
+  </CustomizationContext.Provider>
   );
 }
 

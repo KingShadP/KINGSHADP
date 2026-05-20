@@ -44,8 +44,9 @@ const ASSETS = [
   }
 ];
 
-export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
-  const [selectedAsset, setSelectedAsset] = useState<typeof ASSETS[0] | null>(null);
+export function AcquisitionGrid({ onClose, assets }: { onClose: () => void; assets?: Array<typeof ASSETS[number]> }) {
+  const [selectedAsset, setSelectedAsset] = useState<(typeof ASSETS)[number] | null>(null);
+  const assetList = assets && assets.length ? assets : ASSETS;
 
   return (
     <motion.div 
@@ -97,7 +98,7 @@ export function AcquisitionGrid({ onClose }: { onClose: () => void }) {
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pb-32">
-          {ASSETS.map((asset, i) => (
+          {assetList.map((asset, i) => (
             <motion.div 
               key={asset.id}
               initial={{ opacity: 0, y: 50, filter: "blur(10px)" }}
