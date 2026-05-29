@@ -1,5 +1,13 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'node:react';
+// ...existing code...
+import React, { createContext, useState, useContext, ReactNode } from 'react';
 
+
+export const useCustomization = (): CustomizationContextValue => {
+  const ctx = useContext(CustomizationContext);
+  if (!ctx) throw new Error('useCustomization must be used within CustomizationProvider');
+  return ctx;
+};
+// ...existing code...
 export type AssetHistory = {
   year: string;
   val: string;
