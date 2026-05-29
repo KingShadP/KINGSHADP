@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'node:react';
 
 export type AssetHistory = {
   year: string;
@@ -147,18 +147,10 @@ export function CustomizationProvider({ children }: { children: ReactNode }) {
 
   const resetConfig = () => setConfigState(DEFAULT_CUSTOMIZATION_CONFIG);
 
-  return (
-    <CustomizationContext.Provider value= {{ config, setConfig, resetConfig }
-}>
-  { children }
-  </CustomizationContext.Provider>
-  );
-}
-
-export function useCustomization() {
+ function useCustomization() {
   const context = useContext(CustomizationContext);
   if (!context) {
     throw new Error('useCustomization must be used within CustomizationProvider');
   }
   return context;
-}
+}}
