@@ -1,13 +1,5 @@
-// ...existing code...
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import { createContext, useState, useEffect, useContext, ReactNode } from 'react';
 
-
-export const useCustomization = (): CustomizationContextValue => {
-  const ctx = useContext(CustomizationContext);
-  if (!ctx) throw new Error('useCustomization must be used within CustomizationProvider');
-  return ctx;
-};
-// ...existing code...
 export type AssetHistory = {
   year: string;
   val: string;
@@ -155,10 +147,15 @@ export function CustomizationProvider({ children }: { children: ReactNode }) {
 
   const resetConfig = () => setConfigState(DEFAULT_CUSTOMIZATION_CONFIG);
 
- function useCustomization() {
-  const context = useContext(CustomizationContext);
-  if (!context) {
-    throw new Error('useCustomization must be used within CustomizationProvider');
-  }
-  return context;
-}}
+  return (
+    <CustomizationContext.Provider value={{ config, setConfig, resetConfig }}>
+      {children}
+    </CustomizationContext.Provider>
+  );
+}
+
+export const useCustomization = (): CustomizationContextValue => {
+  const ctx = useContext(CustomizationContext);
+  if (!ctx) throw new Error('useCustomization must be used within CustomizationProvider');
+  return ctx;
+};
